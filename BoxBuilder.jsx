@@ -21,9 +21,15 @@ function Tray({ size, counts }) {
   );
 }
 
-export default function BoxBuilder() {
+export default function BoxBuilder({ preset }) {
   const [size, setSize] = useState(12);
   const [counts, setCounts] = useState([0, 0, 0]);
+  React.useEffect(() => {
+    if (preset) {
+      setSize(12);
+      setCounts(preset);
+    }
+  }, [preset]);
   const { dispatch, openCart } = useCart();
   const { filled, price, item } = boxSummary(size, counts);
   const remaining = size - filled;

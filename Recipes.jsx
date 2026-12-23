@@ -33,6 +33,8 @@ function Plate({ id }) {
         strokeDasharray="3 5"
       />
       <g transform="rotate(-20 64 61)">
+        {id === "sunny" && <><ellipse cx="65" cy="62" rx="45" ry="38" fill="ivory" stroke="#cf903c" strokeWidth="3"/><circle cx="69" cy="56" r="21" fill="#ffb012"/></>}
+        {id === "boiled" && [46,85].map(x => <g key={x}><ellipse cx={x} cy="60" rx="21" ry="32" fill="ivory" stroke="#e4cfab" strokeWidth="2"/><circle cx={x} cy="66" r="14" fill="#ffb929"/></g>)}
         {id === "omelette" && (
           <>
             <path
@@ -196,7 +198,7 @@ function RecipeDetails({ recipe }) {
   );
 }
 
-export default function Recipes() {
+export default function Recipes({ request }) {
   const [attempt, retry] = useState(0);
   const [data, setData] = useState(null);
   React.useEffect(() => {
@@ -217,7 +219,7 @@ export default function Recipes() {
       .catch(() => { if (!signal.aborted) setData(false); });
     return () => controller.abort();
   }, [attempt]);
-  if (data) return <RecipeFinder recipes={data} />;
+  if (data) return <RecipeFinder recipes={data} request={request} />;
   return <section id="recipes" className="wrap recipes">
     {data === null ? <p role="status">Loading recipes…</p> :
       <div role="alert">Recipes couldn’t load. <button className="text-link"
@@ -225,10 +227,17 @@ export default function Recipes() {
   </section>;
 }
 
-function RecipeFinder({ recipes }) {
+function RecipeFinder({ recipes, request }) {
   const [time, setTime] = useState(30);
   const [level, setLevel] = useState("All");
   const [selected, setSelected] = useState(recipes[0].id);
+  React.useEffect(() => {
+    if (request) {
+      setTime(30);
+      setLevel("All");
+      setSelected(request.id);
+    }
+  }, [request]);
   const matches = recipes.filter(
     (r) => r.minutes <= time && (level === "All" || r.level === level),
   );

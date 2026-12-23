@@ -15,6 +15,10 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 - `npm run test:ui` runs only the React Testing Library suite in jsdom.
 - `npm run build` builds the production frontend. Use `npm run preview` to preview it locally.
 
+## Interactive breakfast story
+
+Greet Henrietta, choose shell colors in the bowl and use Build this box to prefill a dozen. Select a dish in the pan and open its recipe. Use the chapter controls to revisit scenes or skip ahead. The greeting and selections are local to the current visit.
+
 ## Interview walkthrough
 
 1. Follow the egg into the bowl and pan. The storefront leaves the story mounted across product routes so opening a product preserves scroll progress.
@@ -29,7 +33,7 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 
 ## Planning and cooking
 
-- Planner.jsx separates calculator input, the editable plan and the saved plan. Recipes.jsx filters four illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
+- Planner.jsx separates calculator input, the editable plan and the saved plan. Recipes.jsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
 - planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Existing cart contents are separate from each new recipe addition.
 - The calculator assumes the same purchases every week and does not carry over unused eggs. It accepts 1–12 people and 1–14 eggs per person per week. Monthly estimates average annual purchases over 12 months.
 - Sample discounts are 10% weekly, 8% every two weeks and 5% monthly. Savings are rounded in cents per delivery, using 52, 26 and 12 deliveries per year respectively. Changing frequency keeps the carton quantities per delivery fixed. The planner is independent of checkout and creates no actual recurring orders.
@@ -45,7 +49,7 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 
 A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture cracks it over the pan and turns it into an omelette. Scrolling beyond the omelette is manual. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. Each automatic transition takes 2.25 seconds. The omelette stays visible on the way back up. Reaching the very top after completion restarts the hen scene and enables both gestures again.
 
-The destination is saved in localStorage under yolkfolk.story.step.v1 so a refresh or later visit on the same origin resumes there. With browser storage blocked, progress lasts only for the current page. To replay for testing, remove that key and reload at the top. Reduced motion shows three still scenes with manual scrolling. Shop eggs and the keyboard skip link bypass the story.
+The destination is saved in localStorage under yolkfolk.story.step.v1 so a refresh or later visit on the same origin resumes there. With browser storage blocked, progress lasts only for the current page. Use Nest or Replay to restart the story. Reduced motion uses the Nest, Bowl and Pan controls to switch scenes without animation. Shop eggs and the keyboard skip link bypass the story.
 
 Tab through controls and use Enter or Space on buttons. Choose a shell color, add a dozen, then use minus or plus to change quantities. Zero removes a product. The demo cart uses a native modal dialog. Escape closes it. Use Edit demo cart to return from review.
 

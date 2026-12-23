@@ -10,6 +10,7 @@ import "./shopping.css";
 const Planner = React.lazy(() => import("./Planner"));
 const Recipes = React.lazy(() => import("./Recipes"));
 import "./kitchen.css";
+import "./story.css";
 
 function Logo() {
   return (
@@ -68,16 +69,18 @@ class LoadBoundary extends React.Component {
   }
 }
 
-function Kitchen() {
+function Kitchen({ request }) {
   React.useLayoutEffect(() => {
     const id = location.hash.slice(1);
     if (["planner", "subscription", "recipes", "faq"].includes(id))
       document.getElementById(id)?.scrollIntoView();
   }, []);
-  return <><Planner /><Recipes /></>;
+  return <><Planner /><Recipes request={request} /></>;
 }
 
 function App() {
+  const [request, setRequest] = React.useState(null);
+  const [preset, setPreset] = React.useState(null);
   // A direct fragment URL can arrive before React has mounted its section.
   React.useLayoutEffect(() => {
     const section = window.location.hash.slice(1);
@@ -137,9 +140,9 @@ function App() {
         </div>
       </header>
       <main>
-        <Story />
+        <Story onRecipe={setRequest} onMix={setPreset} />
         <LoadBoundary><Shop /></LoadBoundary>
-        <BoxBuilder />
+        <BoxBuilder preset={preset} />
         <div
           className="kitchen-links"
           id="kitchen"
@@ -152,7 +155,7 @@ function App() {
         </div>
         <LoadBoundary>
           <React.Suspense fallback={<p className="wrap" role="status">Loading kitchen…</p>}>
-            <Kitchen />
+            <Kitchen request={request} />
           </React.Suspense>
         </LoadBoundary>
         <section id="faq" className="wrap">

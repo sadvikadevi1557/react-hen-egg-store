@@ -167,3 +167,27 @@ test("quick fill keeps the first egg and prices the remaining slots", async () =
   expect(within(screen.getByRole("dialog")).getByText("1 brown · 5 white")).toBeTruthy();
   expect(screen.getAllByText("1 carton, 6 eggs. Total $2.94").length).toBeGreaterThan(0);
 });
+
+import Story from "./Story";
+
+test("reduced motion story supports custom mixes and recipe selection", async () => {
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true, addEventListener() {}, removeEventListener() {},
+  }));
+  vi.stubGlobal("scrollTo", vi.fn());
+  const onMix = vi.fn();
+  const onRecipe = vi.fn();
+  const user = setup(<Story onMix={onMix} onRecipe={onRecipe} />);
+  await user.click(screen.getByLabelText("Say hello to Henrietta"));
+  expect(screen.getByText("Good morning, sunshine!")).toBeTruthy();
+  await user.click(screen.getByText(/Follow the journey/));
+  await user.click(screen.getByText("brown"));
+  await user.click(screen.getByText("Build this box"));
+  expect(onMix).toHaveBeenCalledWith([0, 6, 6]);
+  await user.click(screen.getByText(/To the pan/));
+  await user.click(screen.getByText("Sunny-side up"));
+  await user.click(screen.getByText("View recipe"));
+  expect(onRecipe).toHaveBeenCalledWith({id: "sunny"});
+  await user.click(screen.getByText(/Replay/));
+  expect(screen.getByText("Good mornings")).toBeTruthy();
+}, 15000);

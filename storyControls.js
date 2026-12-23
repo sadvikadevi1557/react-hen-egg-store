@@ -13,7 +13,7 @@ export function savedStep() {
 }
 
 // One gesture owns a complete camera move. Scroll position never rewinds the egg.
-export function playStory(el, initial, paint, win = window) {
+export function playStory(el, initial, paint, win = window, controls) {
   let step = initial;
   let pointerY = null;
   let frame = 0;
@@ -172,7 +172,22 @@ export function playStory(el, initial, paint, win = window) {
     )
       advance();
   }
+  if (controls) controls.current = {
+    advance: () => { if (!inside()) return false; readyAt = 0; advance(); return true; },
+    stop: () => { if (frame) finish(); },
+  };
+  let previousRange = range();
+  function resize() {
+    const nextRange = range();
+    if (win.scrollY <= previousRange + 1 && nextRange !== previousRange && initial < 2) {
+      if (frame) finish();
+      win.scrollTo(0, nextRange * (step - initial) / (2 - initial));
+      previous = win.scrollY;
+    }
+    previousRange = nextRange;
+  }
   const handlers = {
+    resize,
     pointerdown,
     pointermove,
     wheel,

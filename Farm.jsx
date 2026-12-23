@@ -59,16 +59,17 @@ function Hen() {
       />
       <path
         fill={cream}
-        d="M288 256C340 248 357 222 407 247C487 301 370 375 308 313Q282 300 314 294Q269 286 306 277Q276 271 288 256Z"
+        className="wing" d="M288 256C340 248 357 222 407 247C487 301 370 375 308 313Q282 300 314 294Q269 286 306 277Q276 271 288 256Z"
       />
       <path
         fill="none"
         stroke="#b08a51"
         strokeWidth="3"
-        d="M331 277q20 3 34 -10m-25 32q32 -2 46 -21m12 -77q-2 28 17 11q5 35 23 8q11 29 23 2m-10 70 7 8 5 -10"
+        d="M398 201q-2 28 17 11q5 35 23 8q11 29 23 2m-10 70 7 8 5 -10"
       />
-      <circle cx="468" cy="159" r="9" fill={green} />
-      <circle cx="471" cy="156" r="3" stroke="none" fill="white" />
+      <path className="wing" fill="none" stroke="#b08a51" strokeWidth="3" d="M331 277q20 3 34 -10m-25 32q32 -2 46 -21" />
+      <g className="hen-eye"><circle cx="468" cy="159" r="9" fill={green} />
+      <circle cx="471" cy="156" r="3" stroke="none" fill="white" /></g>
       <ellipse cx="459" cy="184" rx="14" ry="8" stroke="none" fill="#f5af70" />
     </g>
   );
@@ -83,8 +84,9 @@ export default function Farm({ lift }) {
       </defs>
       <g clipPath="url(#field)">
         <path fill="#fbe6a4" d="M0 0H680V540H0Z" />
+        <circle className="sunlight" cx="335" cy="188" r="145" fill="#fff1bb" />
         <circle cx="335" cy="188" r="124" fill="#ffbd19" />
-        <g fill={cream}>
+        <g className="drift" fill={cream}>
           <path d="M18 161q18 -32 58 -26q19 -53 71 -19q27 -3 40 22q38 1 42 23ZM489 94q20 -23 45 -21q29 -35 59 3l55 20Z" />
         </g>
         <path fill="#95ae59" d="M0 231Q113 215 321 312Q559 167 680 208V540H0" />
@@ -121,16 +123,28 @@ export default function Farm({ lift }) {
         <path d="M174 478Q55 475 14 386Q76 386 116 431Q52 354 86 309Q123 334 137 417Q152 353 175 355Z" />
         <path d="M483 488Q507 390 553 356Q570 393 540 430Q602 346 662 364Q656 402 575 448Q625 429 647 444Q585 494 483 488" />
       </g>
+      <g className="meadow">
+        <path d="M74 403q-6-42-31-62q24 5 40 32l8-47 12 66M570 415q10-70 52-88l-18 46 35-11-45 49" fill="#799533"/>
       <Daisy x={92} y={388} s={0.92} />
       <Daisy x={56} y={431} s={0.65} />
       <Daisy x={577} y={399} s={1.08} />
       <Daisy x={613} y={422} s={0.7} />
+      </g>
+      <g className="butterfly">
+        <path d="M0 0C-40 -48 -43 9 -15 5Q-23 30 0 5Q20 24 15 3C49 0 24 -43 0 0" fill="#ff9965" stroke="#813b21" strokeWidth="3"/>
+        <path d="M0 9V-8l-5-6m5 6 4-9" stroke={green} strokeWidth="3" fill="none"/>
+      </g>
       <ellipse cx="338" cy="478" rx="203" ry="38" fill="#1f4628" />
       <path fill="#834319" d="M124 417Q294 343 551 410Q503 552 201 491Z" />
       <g transform={`translate(0 ${-16 * lift})`}>
         <g className="hen-body">
-          <Hen />
+          <g className="curious"><Hen /></g>
         </g>
+      </g>
+      <g className="chick">
+        <path d="M465 440Q441 397 476 383Q481 332 495 362Q529 331 518 370Q566 389 532 440Z" fill="#ffcf40" stroke={green} strokeWidth="4"/>
+        <circle cx="487" cy="393" r="5" fill={green}/><circle cx="518" cy="393" r="5" fill={green}/>
+        <path d="M491 403l12 10 12-10-12-5Z" fill="#dd621b"/>
       </g>
       <g fill="none" strokeLinecap="round">
         {Array.from({ length: 36 }, (_, i) => {

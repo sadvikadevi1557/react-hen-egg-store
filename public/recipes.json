@@ -104,5 +104,46 @@
       "Whisk the eggs and fold in the spinach and feta.",
       "Divide between lightly oiled small baking dishes. Bake for 18–22 minutes, until set in the center."
     ]
+  },
+  {
+    "id": "sunny",
+    "name": "Sunny-side up",
+    "level": "Easy",
+    "minutes": 8,
+    "eggs": 1,
+    "ingredients": [
+      [
+        1,
+        "tsp butter"
+      ],
+      [
+        1,
+        "pinch of pepper",
+        "pinches of pepper"
+      ]
+    ],
+    "steps": [
+      "Melt the butter in a skillet over medium-low heat.",
+      "Crack the eggs into the pan. Cover and cook until the whites and yolks are firm.",
+      "Season with pepper and serve."
+    ]
+  },
+  {
+    "id": "boiled",
+    "name": "Chive boiled eggs",
+    "level": "Easy",
+    "minutes": 15,
+    "eggs": 1,
+    "ingredients": [
+      [
+        1,
+        "tsp chopped chives"
+      ]
+    ],
+    "steps": [
+      "Cover the eggs with water in a saucepan and bring to a boil.",
+      "Simmer until hard-boiled, about 10 minutes. Cool in cold water.",
+      "Peel and halve the eggs. Sprinkle with chives."
+    ]
   }
 ]
