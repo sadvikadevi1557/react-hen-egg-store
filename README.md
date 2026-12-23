@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Yolkfolk
 
 A static React storefront for hen eggs only. All prices are sample USD prices per dozen. Cart state lives in memory and resets on reload. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
@@ -56,3 +57,6 @@ Tab through controls and use Enter or Space on buttons. Choose a shell color, ad
 ## Browser checks after setup
 
 Check narrow portrait, short landscape and desktop sizes. Check both stops, refresh to verify progress is retained, then return to the top after the omelette and verify the hen lays a fresh egg. Enable reduced motion and verify the three scenes are readable without scrolling effects. Try keyboard-only shopping, removing a line, closing the dialog with Escape and completing a demo checkout.
+=======
+# react-hen-egg-store
+>>>>>>> f8bfbc844892179f0879ee823aafad0b662fede5
