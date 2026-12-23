@@ -1,0 +1,306 @@
+.planning,
+.recipes,
+#subscription,
+.kitchen-links {
+  scroll-margin-top: var(--header);
+}
+.kitchen-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 68px);
+  padding: 24px 5%;
+  background: var(--ink);
+  color: var(--paper);
+  flex-wrap: wrap;
+}
+.kitchen-links a {
+  font-weight: 600;
+  padding: 8px 0;
+  border-bottom: 2px solid var(--gold);
+}
+.kitchen-links a:hover {
+  color: var(--gold);
+}
+.planning {
+  background: #e9eedc;
+}
+.planning,
+.recipes {
+  padding-block: clamp(48px, 6vw, 96px);
+}
+.planning h2,
+.recipes h2 {
+  margin: 14px 0;
+  scroll-margin-top: calc(var(--header) + 40px);
+}
+.calculator,
+.plan-grid,
+.recipe-grid,
+.recipe-columns,
+.number-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(26px, 5vw, 74px);
+}
+.calculator,
+.plan-grid {
+  align-items: center;
+}
+.calculator {
+  padding-bottom: clamp(42px, 6vw, 80px);
+  border-bottom: 1px solid #bcc8ae;
+}
+#subscription {
+  padding-top: clamp(42px, 6vw, 80px);
+}
+.plan-grid,
+.recipe-grid {
+  margin-top: 26px;
+}
+.number-pair {
+  gap: 14px;
+  margin: 18px 0;
+}
+.planning .field,
+.recipes .field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.planning .field select,
+.recipes .field select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.estimate,
+.plan-bill,
+.recipe-card,
+.saved-plan {
+  border-radius: 28px;
+  padding: clamp(20px, 3vw, 42px);
+}
+.estimate {
+  background: var(--ink);
+  color: var(--paper);
+}
+.estimate h3 {
+  font-size: clamp(38px, 4vw, 58px);
+  color: var(--gold);
+  letter-spacing: -0.055em;
+}
+.pair-art {
+  float: right;
+  width: 33%;
+  max-width: 175px;
+}
+.cost-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 11px;
+  border-bottom: 1px solid #785a2c3d;
+}
+.estimate .cost-row {
+  clear: both;
+  margin-top: 14px;
+  border-block: 1px solid #ffffff50;
+}
+.estimate small,
+.plan-bill small,
+.recipe-buy small {
+  display: block;
+  margin-block: 10px;
+}
+.estimate .primary {
+  color: var(--ink);
+  background: var(--gold);
+  margin-top: 22px;
+}
+.estimate .primary:enabled:hover {
+  background: #ffdc70;
+}
+.plan-bill {
+  background: #fae6b3;
+  color: #563219;
+}
+.plan-bill .primary,
+.recipe-buy .primary {
+  margin-top: 20px;
+  width: 100%;
+}
+.planning .choice {
+  border-color: #bdc8ae;
+}
+.saved-plan,
+.plan-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.saved-plan {
+  background: var(--paper);
+}
+.plan-message:not(:empty) {
+  margin: 18px 0;
+  font-weight: 600;
+}
+.recipes {
+  border-bottom: 1px solid var(--line);
+}
+.recipe-grid {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: clamp(22px, 3vw, 46px);
+}
+.recipe-grid .number-pair {
+  margin-top: 0;
+}
+.dishes {
+  display: grid;
+  gap: 12px;
+}
+.dishes button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #f6ebce;
+  border: 2px solid transparent;
+  text-align: left;
+  border-radius: 22px;
+}
+.dishes button:hover {
+  border-color: #a7b873;
+}
+.dishes button[aria-pressed="true"] {
+  border-color: var(--leaf);
+  background: #e3ebd4;
+}
+.dishes strong {
+  display: block;
+  font:
+    bold clamp(18px, 1.6vw, 24px) Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.plate {
+  width: 26%;
+  max-width: 104px;
+  flex-shrink: 0;
+}
+.recipe-card {
+  background: #f6ebce;
+}
+.recipe-card .packing-head {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.recipe-card h3 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.1;
+}
+.recipe-card .choice {
+  border-color: #d7c9a6;
+}
+.recipe-columns {
+  grid-template-columns: 0.8fr 1.25fr;
+  gap: 20px;
+}
+.recipe-columns h4 {
+  margin: 12px 0 6px;
+}
+.recipe-columns :is(ul, ol) {
+  padding-left: 22px;
+  margin: 0;
+}
+.recipe-columns li {
+  margin-bottom: 8px;
+}
+.recipe-columns li::marker {
+  color: #81502b;
+  font-weight: bold;
+}
+.recipe-buy {
+  border-top: 1px solid #d7c9a6;
+  margin-top: 14px;
+  padding-top: 16px;
+}
+.recipe-buy p {
+  margin-top: 12px;
+}
+@media (max-width: 1000px) {
+  .recipe-grid {
+    grid-template-columns: 1fr;
+  }
+  .dishes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-grid,
+  .calculator {
+    gap: 20px;
+  }
+  .plan-grid .number-pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .calculator,
+  .plan-grid,
+  .recipe-columns {
+    grid-template-columns: 1fr;
+  }
+  .kitchen-links {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .planning .number-pair,
+  .recipes .number-pair {
+    gap: 10px;
+  }
+  .planning .qty button {
+    width: 36px;
+  }
+  .planning .field select,
+  .recipes .field select {
+    padding-inline: 9px;
+  }
+  .recipe-columns {
+    gap: 0;
+  }
+}
+@media (max-width: 560px) {
+  .dishes button {
+    flex-direction: column;
+    text-align: center;
+    padding: 10px 4px;
+    gap: 4px;
+  }
+  .plate {
+    width: 70px;
+  }
+  .kitchen-links {
+    justify-content: space-evenly;
+    padding: 16px 6px;
+  }
+  .kitchen-links a {
+    font-size: 13px;
+  }
+  .estimate .primary,
+  .recipe-buy .primary {
+    padding-inline: 14px;
+    gap: 8px;
+  }
+}
+
+/* Keep full variety prices and fortnightly discounts visible. */
+@media (max-width: 1450px) {
+  .plan-grid .number-pair {
+    grid-template-columns: 1fr;
+  }
+}

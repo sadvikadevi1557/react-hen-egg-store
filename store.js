@@ -1,0 +1,73 @@
+export const products = [
+  {
+    id: "brown",
+    name: "Chestnut Browns",
+    description:
+      "Warm brown shells with tiny chestnut freckles. A single-color dozen for breakfast scrambles or a weekend frittata.",
+    price: 650,
+    color: "#f3dfb9",
+    shell: ["#ffddb1", "#c47640", "#6c301a"],
+  },
+  {
+    id: "white",
+    name: "Pearl Whites",
+    description:
+      "Smooth pearl white shells with a satin finish. A classic dozen for baking cakes and whipping up meringues.",
+    price: 575,
+    color: "#d6e5d2",
+    shell: ["#ffffff", "#faf7ef", "#afa594"],
+  },
+  {
+    id: "blue",
+    name: "Meadow Blues",
+    description:
+      "Pale blue-green shells with delicate speckles. A colorful choice for a brunch table or a gift carton.",
+    price: 825,
+    color: "#f6e8bf",
+    shell: ["#f3ffef", "#a9ccc7", "#537477"],
+  },
+  {
+    id: "mixed",
+    name: "Farmhouse Mix",
+    description:
+      "Four brown, four white and four blue hen eggs in one carton. An easy way to try every shell color.",
+    price: 745,
+    color: "#ecd8c4",
+  },
+];
+
+export const money = (cents) => "$" + (cents / 100).toFixed(2);
+
+const ramp = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+function smooth(p, a, b) {
+  const t = ramp(p, a, b);
+  return t * t * (3 - 2 * t);
+}
+export function journey(p) {
+  const fall = smooth(p, 0.06, 0.48),
+    pour = smooth(p, 0.55, 0.94);
+  const reveal = smooth(p, 0.87, 0.99);
+  return {
+    stage: p < 0.29 ? 0 : p < 0.72 ? 1 : 2,
+    farm: -620 * smooth(p, 0.09, 0.45),
+    bowl: 620 * (1 - smooth(p, 0.1, 0.39)) - 620 * smooth(p, 0.59, 0.9),
+    pan: 620 * (1 - smooth(p, 0.61, 0.95)),
+    x:
+      236 +
+      104 * fall +
+      62 * Math.sin(Math.PI * pour) -
+      36 * Math.sin(Math.PI * fall),
+    y:
+      397 +
+      44 * smooth(p, 0.01, 0.12) -
+      288 * smooth(p, 0.12, 0.33) +
+      116 * smooth(p, 0.33, 0.46) -
+      12 * Math.sin(Math.PI * smooth(p, 0.46, 0.51)) -
+      137 * smooth(p, 0.56, 0.73) +
+      176 * smooth(p, 0.73, 0.93),
+    spin: 14 + 346 * fall,
+    crack: smooth(p, 0.605, 0.72),
+    reveal,
+    lift: Math.sin(Math.PI * smooth(p, 0, 0.15)),
+  };
+}

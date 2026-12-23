@@ -1,0 +1,139 @@
+// @vitest-environment jsdom
+import React from "react";
+import { afterEach, beforeAll, expect, test } from "vitest";
+import { render, screen, within, cleanup } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { CartProvider } from "./Cart";
+import Shop from "./Shop";
+import BoxBuilder from "./BoxBuilder";
+
+beforeAll(() => {
+  // jsdom lacks the native modal top layer.
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function () {
+    this.open = false;
+  };
+});
+afterEach(cleanup);
+function setup(view, path = "/") {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <CartProvider>{view}</CartProvider>
+    </MemoryRouter>,
+  );
+  return user;
+}
+test("search and budget combine, reset restores the catalog, price sort changes order", async () => {
+  const user = setup(<Shop />);
+  await user.type(screen.getByLabelText("Search eggs"), "blue");
+  await user.selectOptions(screen.getByLabelText("Price per dozen"), "600");
+  expect(screen.getByText("No matching cartons")).toBeTruthy();
+  await user.click(screen.getByText("Reset filters"));
+  await user.selectOptions(screen.getByLabelText("Sort by"), "low");
+  expect(screen.getAllByRole("article")[0].textContent).toContain(
+    "Pearl Whites",
+  );
+}, 15000);
+
+test("product route shares quantities with the filtered shop", async () => {
+  const user = setup(<Shop />);
+  await user.click(screen.getByText("white"));
+  await user.click(screen.getByLabelText("View Pearl Whites details"));
+  const detail = within(await screen.findByRole("dialog"));
+  await user.click(detail.getByLabelText("Add Pearl Whites to demo cart"));
+  await user.click(detail.getByLabelText("Increase Pearl Whites cartons"));
+  await user.click(detail.getByText("Back to shop"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByText("2")).toBeTruthy();
+}, 15000);
+
+test("direct product URLs render a detail or an unavailable message", () => {
+  setup(<Shop />, "/eggs/blue");
+  expect(screen.getByRole("dialog").textContent).toContain("Pale blue-green");
+  cleanup();
+  setup(<Shop />, "/eggs/missing");
+  expect(screen.getByRole("dialog").textContent).toContain("unavailable");
+});
+
+test("build a six pack, validate checkout, edit and finish the demo", async () => {
+  const user = setup(<BoxBuilder />);
+  await user.click(screen.getByText("6 eggs"));
+  const add = screen.getByText(/Add custom box/);
+  expect(add.disabled).toBe(true);
+  for (const color of ["brown", "white", "blue"]) {
+    const plus = screen.getByLabelText("Increase " + color + " eggs");
+    await user.click(plus);
+    await user.click(plus);
+  }
+  expect(screen.getByLabelText("Increase blue eggs").disabled).toBe(true);
+  await user.click(add);
+  const cart = within(screen.getByRole("dialog"));
+  expect(cart.getByText("$3.42", { selector: "b" })).toBeTruthy();
+  await user.click(cart.getByText(/Demo checkout/));
+  await user.click(cart.getByText(/Review demo order/));
+  expect(cart.getAllByRole("alert")).toHaveLength(3);
+  expect(document.activeElement).toBe(cart.getByLabelText("Pickup name"));
+  await user.click(cart.getByText("Use sample details"));
+  await user.click(cart.getByText(/Review demo order/));
+  await user.click(cart.getByText("Edit pickup details"));
+  expect(cart.getByLabelText("Email").value).toBe("robin@example.com");
+  await user.click(cart.getByText(/Review demo order/));
+  await user.click(cart.getByText("Finish demo"));
+  expect(cart.getByText(/now empty/)).toBeTruthy();
+}, 15000);
+
+import Planner from "./Planner";
+import Recipes from "./Recipes";
+
+test("calculator transfers a mix to a manageable demo plan", async () => {
+  HTMLElement.prototype.scrollIntoView ??= function () {};
+  const user = setup(<Planner />);
+  const input = screen.getByLabelText("Eggs each per week");
+  await user.clear(input);
+  expect(screen.getByText(/Use this weekly mix/).disabled).toBe(true);
+  await user.type(input, "5");
+  expect(screen.getByText("3 extra each week")).toBeTruthy();
+  await user.click(screen.getByText(/Use this weekly mix/));
+  expect(screen.getByText("18 eggs per delivery")).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Delivery schedule"), "2");
+  await user.click(screen.getByText("Save demo plan"));
+  expect(screen.getByText(/Monthly/, { selector: "p" }).textContent).toContain(
+    "Chestnut Browns",
+  );
+  await user.click(screen.getByText("Pause"));
+  expect(screen.getByText(/My demo plan · Paused/)).toBeTruthy();
+  await user.click(screen.getByText("Resume"));
+  await user.click(screen.getByText("Edit plan"));
+  await user.click(screen.getByLabelText("Increase 6-egg cartons"));
+  await user.click(screen.getByText("Update demo plan"));
+  expect(
+    screen.getByText(/2 × 6 eggs/, { selector: ".saved-plan p" }),
+  ).toBeTruthy();
+  await user.click(screen.getByText("Cancel plan"));
+  expect(screen.queryByText("Edit plan")).toBeNull();
+}, 20000);
+
+test("recipe filters, scaling and shopping for full cartons", async () => {
+  const user = setup(<Recipes />);
+  await user.selectOptions(screen.getByLabelText("Total time"), "10");
+  await user.selectOptions(screen.getByLabelText("Difficulty"), "Medium");
+  await user.click(screen.getByText("Show all recipes"));
+  await user.click(
+    screen.getByText("Spinach frittata", { selector: "strong" }),
+  );
+  for (let i = 0; i < 3; i++)
+    await user.click(screen.getByLabelText("Increase servings"));
+  expect(screen.getByText("15 hen eggs")).toBeTruthy();
+  expect(screen.getByText("5 cups spinach")).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Eggs for this recipe"), "1");
+  await user.click(screen.getByText(/Add 18 eggs to cart/));
+  const cart = within(screen.getByRole("dialog"));
+  expect(cart.getByText("Pearl Whites")).toBeTruthy();
+  expect(cart.getByText("Custom box of 6")).toBeTruthy();
+  expect(cart.getByText("$8.63")).toBeTruthy();
+}, 20000);

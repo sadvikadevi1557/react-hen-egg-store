@@ -1,0 +1,58 @@
+# Yolkfolk
+
+A static React storefront for hen eggs only. All prices are sample USD prices per dozen. Cart state lives in memory and resets on reload. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+
+## Local use
+
+Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on a fresh checkout. Dependencies are already installed in the working folder.
+
+- `npm run dev` starts Vite. Open the local URL it prints.
+- `npm test` runs the Node logic tests and Vitest component suite.
+- `npm run test:ui` runs only the React Testing Library suite in jsdom.
+- `npm run build` builds the production frontend. Use `npm run preview` to preview it locally.
+
+## Interview walkthrough
+
+1. Follow the egg into the bowl and pan. The storefront leaves the story mounted across product routes so opening a product preserves scroll progress.
+2. Search for "pearl" and select a shell color and price limit. Combine incompatible filters to show the empty state. Reset and sort by price. The displayed list is derived from controls and the original catalog stays in featured order.
+3. Open Pearl Whites at `/eggs/white`. React Router renders a native modal with a shareable path. Add a carton and use browser Back. The catalog retains its filters and reflects the same cart quantity. Unknown IDs show a recovery link.
+4. Build a box of six with two eggs of each color. It costs $3.42. Try adding a seventh egg. Add the completed box twice and show the merged cart line. Change a color and show how a different mix creates a separate line.
+5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. No data leaves the browser. The cart and form are intentionally ephemeral.
+
+6. Open Plan & cook. Set three people and five eggs each per week. The calculator suggests a six and a dozen for 15 eggs, leaving three extra. Use this weekly mix to transfer the selection to the subscription planner.
+7. Change the delivery schedule and compare per-delivery savings and the monthly average. Save, pause, resume, edit and cancel the demo plan. One saved plan lives in React state until refresh. Edits only affect the saved plan after Update demo plan.
+8. In Recipe finder, select Spinach frittata and try five servings. The recipe calls for 15 eggs. Choose Pearl Whites and add 18 eggs for $8.63. The cart contains only eggs.
+
+## Planning and cooking
+
+- Planner.jsx separates calculator input, the editable plan and the saved plan. Recipes.jsx filters four illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
+- planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Existing cart contents are separate from each new recipe addition.
+- The calculator assumes the same purchases every week and does not carry over unused eggs. It accepts 1–12 people and 1–14 eggs per person per week. Monthly estimates average annual purchases over 12 months.
+- Sample discounts are 10% weekly, 8% every two weeks and 5% monthly. Savings are rounded in cents per delivery, using 52, 26 and 12 deliveries per year respectively. Changing frequency keeps the carton quantities per delivery fixed. The planner is independent of checkout and creates no actual recurring orders.
+
+## Architecture
+
+- React Router handles product paths. The shop keeps its filters local. The box builder owns its capacity and counts. Only cart state and actions need to be shared through Context.
+- The cart reducer uses immutable updates. Cart totals are calculated from lines each time, so there is no second total to synchronize. Cart badges count cartons. Checkout counts individual eggs.
+- Custom box identity is the ordered tuple of brown, white and blue quantities. The builder allows only complete boxes of 6, 12 or 24. Multiply each quantity by its dozen price in cents, add the results, divide by 12 and round once per carton. The ready-made Farmhouse Mix has its own catalog price.
+- Tests cover animation timing, box invariants, cart merging, price arithmetic, routes, searching and validation. jsdom emulates the dialog open flag. Browser checks still matter for native modal focus, scrolling and layout.
+
+## Story and controls
+
+A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture cracks it over the pan and turns it into an omelette. Scrolling beyond the omelette is manual. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. Each automatic transition takes 2.25 seconds. The omelette stays visible on the way back up. Reaching the very top after completion restarts the hen scene and enables both gestures again.
+
+The destination is saved in localStorage under yolkfolk.story.step.v1 so a refresh or later visit on the same origin resumes there. With browser storage blocked, progress lasts only for the current page. To replay for testing, remove that key and reload at the top. Reduced motion shows three still scenes with manual scrolling. Shop eggs and the keyboard skip link bypass the story.
+
+Tab through controls and use Enter or Space on buttons. Choose a shell color, add a dozen, then use minus or plus to change quantities. Zero removes a product. The demo cart uses a native modal dialog. Escape closes it. Use Edit demo cart to return from review.
+
+## Files
+
+- Story.jsx and Farm.jsx draw the scenes. The journey function in store.js maps scroll progress to illustration coordinates and stage transitions.
+- Egg.jsx contains the reusable original SVG egg and product portraits. All artwork and styling are local. There are no external fonts or image requests.
+- main.jsx assembles the app. Shop.jsx contains product routes and filters. BoxBuilder.jsx draws the tray and controls.
+- Cart.jsx provides the cart context, shared controls, drawer and validated checkout. commerce.js contains pure business logic. store.js holds the catalog, currency formatter and animation math.
+- style.css and shopping.css include the responsive layouts, focus states and motion preferences.
+
+## Browser checks after setup
+
+Check narrow portrait, short landscape and desktop sizes. Check both stops, refresh to verify progress is retained, then return to the top after the omelette and verify the hen lays a fresh egg. Enable reduced motion and verify the three scenes are readable without scrolling effects. Try keyboard-only shopping, removing a line, closing the dialog with Escape and completing a demo checkout.
