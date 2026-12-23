@@ -38,6 +38,14 @@ export const products = [
 
 // Keep per-dozen prices for the planner and box builder.
 const duos = [
+  {
+    id: "pearl-meadow",
+    name: "Pearl & Meadow",
+    kinds: [1, 2, 1],
+    price: 700,
+    color: "#d6e5eb",
+    description: "Half Pearl Whites and half Meadow Blues. Smooth white shells paired with softly speckled blue eggs.",
+  },
   {id:"brunch", name:"Brunch Duo", kinds:[2,0,2], price:750, color:"#f4d8b6",
     description:"Equal parts meadow blue and chestnut brown eggs for a weekend brunch."},
   {id:"bakers", name:"Baker’s Pair", kinds:[0,1,0], price:625, color:"#e2e3c6",

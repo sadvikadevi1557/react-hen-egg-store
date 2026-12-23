@@ -148,7 +148,7 @@ test("recipe filters, scaling and shopping for full cartons", async () => {
 test("carton sizes have distinct prices and survive remount", async () => {
   const user = setup(<Shop />);
   await user.selectOptions(screen.getByLabelText("Carton size"), "all");
-  expect(screen.getAllByRole("article")).toHaveLength(18);
+  expect(screen.getAllByRole("article")).toHaveLength(21);
   await user.click(screen.getByLabelText("Add Pearl Whites · 6 to demo cart"));
   await user.click(screen.getByLabelText("Add Pearl Whites to demo cart"));
   expect(screen.getByText("Pearl Whites added")).toBeTruthy();

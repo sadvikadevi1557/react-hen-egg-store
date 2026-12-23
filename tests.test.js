@@ -279,3 +279,14 @@ test("recipe quantities scale without changing the recipe", () => {
   ]);
   assert.equal(scaledIngredients(toast, 1)[0], "1 hen egg");
 });
+
+test("Pearl & Meadow filters as mixed and totals all three sizes", () => {
+  const cartons = searchProducts({color: "mixed", query: "pearl meadow", size: "all"})
+    .filter(item => (item.baseId ?? item.id) === "pearl-meadow");
+  assert.equal(cartons.length, 3);
+  for (const item of cartons) {
+    assert.deepEqual(item.kinds, [1, 2, 1]);
+    const eggs = item.size ?? 12;
+    assert.deepEqual(totals([{item, qty: 1}]), {count: 1, eggs, cents: eggs * 700 / 12});
+  }
+});

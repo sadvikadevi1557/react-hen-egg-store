@@ -1,6 +1,6 @@
 # Yolkfolk
 
-A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Six blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Seven blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
 
 [Live demo](https://yolkfolk.vercel.app/) · [GitHub](https://github.com/sadvikadevi1557/react-hen-egg-store)
 
