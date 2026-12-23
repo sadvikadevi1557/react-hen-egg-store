@@ -143,7 +143,7 @@ export function playStory(el, initial, paint, win = window) {
       e.metaKey ||
       e.shiftKey ||
       e.defaultPrevented ||
-      e.target.closest("button,input,textarea,select,[contenteditable]") ||
+      e.target.closest("button,summary,input,textarea,select,[contenteditable]") ||
       !["ArrowDown", "PageDown", " "].includes(e.key) ||
       !inside()
     )

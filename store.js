@@ -36,6 +36,31 @@ export const products = [
   },
 ];
 
+// Keep per-dozen prices for the planner and box builder.
+const duos = [
+  {id:"brunch", name:"Brunch Duo", kinds:[2,0,2], price:750, color:"#f4d8b6",
+    description:"Equal parts meadow blue and chestnut brown eggs for a weekend brunch."},
+  {id:"bakers", name:"Baker’s Pair", kinds:[0,1,0], price:625, color:"#e2e3c6",
+    description:"Half pearl white and half chestnut brown eggs for baking."},
+];
+export const assortment = [...products, ...duos];
+export const catalog = [12, 6, 24].flatMap(size =>
+  assortment.map(base => {
+    if (size === 12) return base;
+    const perColor = size / 3;
+    return {
+      ...base, size, baseId: base.id,
+      id: base.id + "-" + size,
+      name: base.name + " · " + size,
+      price: Math.round(base.price * size / 12),
+      description: base.kinds ? base.description : base.id === "mixed"
+        ? perColor + " of each shell color: brown, white and blue."
+        : base.description.split(". ")[0] + ". " +
+          (size === 6 ? "A small carton for a weekend breakfast." : "A family pack for baking and brunch."),
+    };
+  })
+);
+
 export const money = (cents) => "$" + (cents / 100).toFixed(2);
 
 const ramp = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));

@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/eggs/:path*", "destination": "/index.html" }]
+}

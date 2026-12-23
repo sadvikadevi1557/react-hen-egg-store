@@ -17,7 +17,9 @@ beforeAll(() => {
     this.open = false;
   };
 });
-afterEach(cleanup);
+import { vi } from "vitest";
+import recipes from "./public/recipes.json";
+afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
 function setup(view, path = "/") {
   const user = userEvent.setup();
   render(
@@ -30,7 +32,7 @@ function setup(view, path = "/") {
 test("search and budget combine, reset restores the catalog, price sort changes order", async () => {
   const user = setup(<Shop />);
   await user.type(screen.getByLabelText("Search eggs"), "blue");
-  await user.selectOptions(screen.getByLabelText("Price per dozen"), "600");
+  await user.selectOptions(screen.getByLabelText("Price per carton"), "600");
   expect(screen.getByText("No matching cartons")).toBeTruthy();
   await user.click(screen.getByText("Reset filters"));
   await user.selectOptions(screen.getByLabelText("Sort by"), "low");
@@ -52,12 +54,12 @@ test("product route shares quantities with the filtered shop", async () => {
   expect(screen.getByText("2")).toBeTruthy();
 }, 15000);
 
-test("direct product URLs render a detail or an unavailable message", () => {
+test("direct product URLs render a detail or an unavailable message", async () => {
   setup(<Shop />, "/eggs/blue");
-  expect(screen.getByRole("dialog").textContent).toContain("Pale blue-green");
+  expect((await screen.findByRole("dialog")).textContent).toContain("Pale blue-green");
   cleanup();
   setup(<Shop />, "/eggs/missing");
-  expect(screen.getByRole("dialog").textContent).toContain("unavailable");
+  expect((await screen.findByRole("dialog")).textContent).toContain("unavailable");
 });
 
 test("build a six pack, validate checkout, edit and finish the demo", async () => {
@@ -119,7 +121,12 @@ test("calculator transfers a mix to a manageable demo plan", async () => {
 }, 20000);
 
 test("recipe filters, scaling and shopping for full cartons", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(Error("offline"))
+    .mockResolvedValue({ok:true, json: async () => recipes}));
   const user = setup(<Recipes />);
+  expect(screen.getByText(/Loading recipes/)).toBeTruthy();
+  await user.click(await screen.findByText("Try again"));
+  await screen.findByLabelText("Total time");
   await user.selectOptions(screen.getByLabelText("Total time"), "10");
   await user.selectOptions(screen.getByLabelText("Difficulty"), "Medium");
   await user.click(screen.getByText("Show all recipes"));
@@ -137,3 +144,26 @@ test("recipe filters, scaling and shopping for full cartons", async () => {
   expect(cart.getByText("Custom box of 6")).toBeTruthy();
   expect(cart.getByText("$8.63")).toBeTruthy();
 }, 20000);
+
+test("carton sizes have distinct prices and survive remount", async () => {
+  const user = setup(<Shop />);
+  await user.selectOptions(screen.getByLabelText("Carton size"), "all");
+  expect(screen.getAllByRole("article")).toHaveLength(18);
+  await user.click(screen.getByLabelText("Add Pearl Whites · 6 to demo cart"));
+  await user.click(screen.getByLabelText("Add Pearl Whites to demo cart"));
+  expect(screen.getByText("Pearl Whites added")).toBeTruthy();
+  cleanup();
+  setup(<Shop />);
+  expect(screen.getByText("2 cartons, 18 eggs. Total $8.63")).toBeTruthy();
+}, 15000);
+
+test("quick fill keeps the first egg and prices the remaining slots", async () => {
+  const user = setup(<BoxBuilder />);
+  await user.click(screen.getByText("6 eggs"));
+  await user.click(screen.getByLabelText("Increase brown eggs"));
+  await user.click(screen.getByLabelText("Fill remaining with Pearl Whites"));
+  expect(screen.getByText("6 of 6 filled")).toBeTruthy();
+  await user.click(screen.getByText(/Add custom box/));
+  expect(within(screen.getByRole("dialog")).getByText("1 brown · 5 white")).toBeTruthy();
+  expect(screen.getAllByText("1 carton, 6 eggs. Total $2.94").length).toBeGreaterThan(0);
+});

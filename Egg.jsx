@@ -29,7 +29,7 @@ function Shell({
       </defs>
       <path d={shape} fill={`url(#${id})`} stroke={dark} strokeWidth=".8" />
       <g clipPath={`url(#${id}c)`}>
-        {Array.from({ length: kind === 1 ? 45 : 205 }, (_, i) => (
+        {Array.from({ length: kind === 1 ? 18 : 64 }, (_, i) => (
           <circle
             key={i}
             cx={noise(i) * 86 - 43}
@@ -61,8 +61,8 @@ function Shell({
 
 export const Egg = React.memo(Shell);
 
-export function Portrait({ product }) {
-  const kind = products.indexOf(product);
+function PortraitImage({ product }) {
+  const kind = products.findIndex(p => p.id === (product.baseId ?? product.id));
   const id = useId();
   return (
     <svg
@@ -83,9 +83,9 @@ export function Portrait({ product }) {
       <g fill="#517042" transform="translate(222 158) rotate(30)">
         <path d="M0 0q0 -52 22 -86Q4 -38 4 0M7 -19Q-27 -40 -16 -65Q9 -50 7 -19M12 -34Q19 -77 44 -74Q39 -46 12 -34M6 -11Q31 -43 53 -34Q38 -12 6 -11" />
       </g>
-      <Egg kind={kind === 3 ? 2 : kind} x={156} y={98} angle={7} size={1.23} />
+      <Egg kind={product.kinds?.[0] ?? (kind === 3 ? 2 : kind)} x={156} y={98} angle={7} size={1.23} />
       <Egg
-        kind={kind === 3 ? 1 : kind}
+        kind={product.kinds?.[1] ?? (kind === 3 ? 1 : kind)}
         x={99}
         y={119}
         angle={-25}
@@ -93,7 +93,7 @@ export function Portrait({ product }) {
       />
       <ellipse cx="185" cy="171" rx="81" ry="16" fill={`url(#${id})`} />
       <Egg
-        kind={kind === 3 ? 0 : kind}
+        kind={product.kinds?.[2] ?? (kind === 3 ? 0 : kind)}
         x={190}
         y={131}
         angle={62}
@@ -102,3 +102,5 @@ export function Portrait({ product }) {
     </svg>
   );
 }
+
+export const Portrait = React.memo(PortraitImage);

@@ -1,105 +1,17 @@
-import React, { useState, useMemo, useLayoutEffect, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Link,
   Routes,
   Route,
-  useNavigate,
-  useParams,
-  useLocation,
 } from "react-router-dom";
-import { products, money } from "./store";
+import { products, assortment, money } from "./store";
 import { Portrait } from "./Egg";
 import { searchProducts } from "./commerce";
-import { Buy, useCart } from "./Cart";
+import { Buy } from "./Cart";
 
-const defaults = { query: "", sort: "featured", budget: "", color: "all" };
+const defaults = { size: "12", query: "", sort: "featured", budget: "", color: "all" };
 
-function ProductDetail() {
-  const { id } = useParams();
-  const item = products.find((product) => product.id === id);
-  const modal = useRef(null);
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { openCart, status } = useCart();
-  useLayoutEffect(() => {
-    const el = modal.current;
-    const title = document.title;
-    document.title = (item?.name ?? "Product unavailable") + " · Yolkfolk";
-    el.showModal();
-    return () => {
-      el.close();
-      document.title = title;
-    };
-  }, [item]);
-  function leave() {
-    if (location.state?.fromShop) navigate(-1);
-    else {
-      navigate("/#shop", { replace: true });
-      requestAnimationFrame(() =>
-        document.getElementById("shop")?.scrollIntoView(),
-      );
-    }
-  }
-  return (
-    <dialog
-      ref={modal}
-      className="detail"
-      aria-labelledby="detail-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        leave();
-      }}
-      onClick={(e) => {
-        if (e.target === modal.current) leave();
-      }}
-    >
-      <div className="detail-inner">
-        <button
-          className="close"
-          aria-label="Close product details"
-          onClick={leave}
-        >
-          ×
-        </button>
-        {item ? (
-          <div className="detail-grid">
-            <Portrait product={item} />
-            <div>
-              <div className="eyebrow">
-                <span />
-                Hen eggs
-              </div>
-              <h1 id="detail-title">{item.name}</h1>
-              <p>{item.description}</p>
-              <h3 className="total">
-                12 eggs <span>{money(item.price)}</span>
-              </h3>
-              <Buy item={item} />
-              <div className="detail-actions">
-                <button className="text-link" onClick={leave}>
-                  Back to shop
-                </button>
-                <button className="text-link" onClick={openCart}>
-                  View demo cart
-                </button>
-              </div>
-              <span className="sr" role="status">
-                {status}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <>
-            <h1 id="detail-title">That carton is unavailable.</h1>
-            <button className="text-link" onClick={leave}>
-              Back to shop
-            </button>
-          </>
-        )}
-      </div>
-    </dialog>
-  );
-}
+const ProductDetail = React.lazy(() => import("./ProductDetail"));
 
 function ProductCard({ item }) {
   return (
@@ -116,7 +28,7 @@ function ProductCard({ item }) {
         </h3>
       </Link>
       <p>
-        12 hen eggs <b>{money(item.price)}</b>
+        {item.size ?? 12} hen eggs <b>{money(item.price)}</b>
       </p>
       <Buy item={item} />
     </article>
@@ -143,7 +55,7 @@ export default function Shop() {
           The egg shop
         </div>
         <div className="shop-head">
-          <h2 id="shop-title">Pick your dozen.</h2>
+          <h2 id="shop-title">Pick your carton.</h2>
           <a href="#builder" className="primary">
             Build your own box <span>↓</span>
           </a>
@@ -159,13 +71,20 @@ export default function Shop() {
             />
           </label>
           <label>
-            Price per dozen
+            Carton size
+            <select value={filters.size} onChange={e => update("size", e.target.value)}>
+              <option value="all">All sizes</option>
+              {[6, 12, 24].map(n => <option key={n} value={n}>{n} eggs</option>)}
+            </select>
+          </label>
+          <label>
+            Price per carton
             <select
               value={filters.budget}
               onChange={(e) => update("budget", e.target.value)}
             >
               <option value="">Any price</option>
-              {[600, 700, 800].map((n) => (
+              {[400, 600, 700, 800, 1200, 1500].map((n) => (
                 <option value={n} key={n}>
                   Up to {money(n)}
                 </option>
@@ -202,7 +121,7 @@ export default function Shop() {
             ))}
           </div>
           <output>
-            {matches.length} of {products.length} varieties
+            {matches.length} of {assortment.length * (filters.size === "all" ? 3 : 1)} cartons
           </output>
           <button className="text-link" onClick={() => setFilters(defaults)}>
             Reset filters
@@ -221,11 +140,13 @@ export default function Shop() {
           </div>
         )}
       </div>
+      <React.Suspense fallback={<p role="status">Opening carton…</p>}>
       <Routes>
         <Route path="/" element={null} />
         <Route path="/eggs/:id" element={<ProductDetail />} />
         <Route path="*" element={<ProductDetail />} />
       </Routes>
+      </React.Suspense>
     </section>
   );
 }

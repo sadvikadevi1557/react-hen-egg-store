@@ -1,0 +1,108 @@
+[
+  {
+    "id": "omelette",
+    "name": "Garden omelette",
+    "minutes": 12,
+    "level": "Easy",
+    "eggs": 2,
+    "ingredients": [
+      [
+        1,
+        "tsp butter"
+      ],
+      [
+        2,
+        "tbsp grated cheddar"
+      ],
+      [
+        1,
+        "tsp chopped chives"
+      ]
+    ],
+    "steps": [
+      "Whisk the eggs with the chives.",
+      "Melt the butter in a skillet over medium heat. Pour in one portion and gently pull the edges toward the center.",
+      "Scatter cheddar over the top. When the egg is set, fold and serve. Repeat for each portion."
+    ]
+  },
+  {
+    "id": "scramble",
+    "name": "Tomato scramble",
+    "minutes": 10,
+    "level": "Easy",
+    "eggs": 2,
+    "ingredients": [
+      [
+        1,
+        "tsp olive oil"
+      ],
+      [
+        4,
+        "cherry tomatoes"
+      ],
+      [
+        2,
+        "basil leaves"
+      ]
+    ],
+    "steps": [
+      "Halve the tomatoes and soften them in the oil over medium heat.",
+      "Turn down the heat. Beat the eggs, pour them in and gently stir until set.",
+      "Tear the basil over the scramble and serve."
+    ]
+  },
+  {
+    "id": "toast",
+    "name": "Boiled egg toast",
+    "minutes": 18,
+    "level": "Easy",
+    "eggs": 1,
+    "ingredients": [
+      [
+        1,
+        "slice of bread",
+        "slices of bread"
+      ],
+      [
+        1,
+        "tbsp Greek yogurt"
+      ],
+      [
+        1,
+        "tsp chopped dill"
+      ]
+    ],
+    "steps": [
+      "Cover the eggs with water, bring to a boil and simmer until hard-boiled, about 10 minutes.",
+      "Cool in cold water, peel and chop. Stir in the yogurt and dill.",
+      "Toast the bread and spoon the egg mixture on top."
+    ]
+  },
+  {
+    "id": "frittata",
+    "name": "Spinach frittata",
+    "minutes": 30,
+    "level": "Medium",
+    "eggs": 3,
+    "ingredients": [
+      [
+        1,
+        "tsp olive oil"
+      ],
+      [
+        1,
+        "cup spinach",
+        "cups spinach"
+      ],
+      [
+        2,
+        "tbsp crumbled feta"
+      ]
+    ],
+    "steps": [
+      "Heat the oven to 180°C (350°F). Wilt the spinach in olive oil.",
+      "Whisk the eggs and fold in the spinach and feta.",
+      "Divide between lightly oiled small baking dishes. Bake for 18–22 minutes, until set in the center."
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 import test from "node:test";
+import recipes from "./public/recipes.json" with {type:"json"};
 import assert from "node:assert/strict";
 import { journey, money, products } from "./store.js";
 
@@ -240,7 +241,7 @@ import {
   consumption,
   quote,
   scaledIngredients,
-  recipes,
+
 } from "./planning.js";
 test("weekly consumption minimizes extra eggs and uses the fewest boxes", () => {
   assert.deepEqual(cartonMix(37), { 6: 1, 12: 1, 24: 1 });

@@ -1,7 +1,10 @@
-<<<<<<< HEAD
 # Yolkfolk
 
-A static React storefront for hen eggs only. All prices are sample USD prices per dozen. Cart state lives in memory and resets on reload. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Six blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+
+[Live demo](https://yolkfolk.vercel.app/) · [GitHub](https://github.com/sadvikadevi1557/react-hen-egg-store)
+
+The Vercel rewrite serves React Router links under /eggs/. Recipes load from public/recipes.json with a retry button on failure.
 
 ## Local use
 
@@ -18,7 +21,7 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 2. Search for "pearl" and select a shell color and price limit. Combine incompatible filters to show the empty state. Reset and sort by price. The displayed list is derived from controls and the original catalog stays in featured order.
 3. Open Pearl Whites at `/eggs/white`. React Router renders a native modal with a shareable path. Add a carton and use browser Back. The catalog retains its filters and reflects the same cart quantity. Unknown IDs show a recovery link.
 4. Build a box of six with two eggs of each color. It costs $3.42. Try adding a seventh egg. Add the completed box twice and show the merged cart line. Change a color and show how a different mix creates a separate line.
-5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. No data leaves the browser. The cart and form are intentionally ephemeral.
+5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. No data leaves the browser. Pickup details stay in memory.
 
 6. Open Plan & cook. Set three people and five eggs each per week. The calculator suggests a six and a dozen for 15 eggs, leaving three extra. Use this weekly mix to transfer the selection to the subscription planner.
 7. Change the delivery schedule and compare per-delivery savings and the monthly average. Save, pause, resume, edit and cancel the demo plan. One saved plan lives in React state until refresh. Edits only affect the saved plan after Update demo plan.
@@ -57,6 +60,3 @@ Tab through controls and use Enter or Space on buttons. Choose a shell color, ad
 ## Browser checks after setup
 
 Check narrow portrait, short landscape and desktop sizes. Check both stops, refresh to verify progress is retained, then return to the top after the omelette and verify the hen lays a fresh egg. Enable reduced motion and verify the three scenes are readable without scrolling effects. Try keyboard-only shopping, removing a line, closing the dialog with Escape and completing a demo checkout.
-=======
-# react-hen-egg-store
->>>>>>> f8bfbc844892179f0879ee823aafad0b662fede5

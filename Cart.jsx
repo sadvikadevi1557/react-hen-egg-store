@@ -6,8 +6,8 @@ import React, {
   useState,
   useLayoutEffect,
 } from "react";
-import { cartReducer, totals, slots, validate } from "./commerce";
-import { money } from "./store";
+import { boxSummary, cartReducer, totals, slots, validate } from "./commerce";
+import { catalog, money } from "./store";
 import { Portrait } from "./Egg";
 
 const CartContext = createContext(null);
@@ -17,19 +17,56 @@ export function useCart() {
   return cart;
 }
 
+const key = "yolkfolk.cart.v1";
+function restoreCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "[]");
+    return saved.flatMap(({id, qty, counts}) => {
+      if (!Number.isSafeInteger(qty) || qty < 1) return [];
+      const item = Array.isArray(counts)
+        ? boxSummary(counts.reduce((a,b) => a+b, 0), counts).item
+        : catalog.find(p => p.id === id);
+      return item && item.id === id ? [{item, qty}] : [];
+    });
+  } catch { return []; }
+}
+
+export function Toast() {
+  const { notice } = useCart();
+  return notice && <div className="toast" role="status">{notice.text}</div>;
+}
+
 export function CartProvider({ children }) {
-  const [lines, dispatch] = useReducer(cartReducer, []);
+  const [lines, update] = useReducer(cartReducer, [], restoreCart);
+  const [notice, notify] = useState(null);
+  function dispatch(action) {
+    update(action);
+    const item = action.item ?? lines.find(line => line.item.id === action.id)?.item;
+    notify({text: item ? item.name + (action.type === "add" ? " added" : " · cart updated") : "Cart cleared"});
+  }
+  React.useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => notify(null), 2400);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  React.useEffect(() => {
+    try {
+      const saved = lines.map(({item, qty}) => ({id:item.id, counts:item.counts, qty}));
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch { /* Keep shopping in memory if storage is blocked. */ }
+  }, [lines]);
   const [open, setOpen] = useState(false);
   const summary = totals(lines);
   const status =
     summary.count +
-    " cartons, " +
+    (summary.count === 1 ? " carton, " : " cartons, ") +
     summary.eggs +
     " eggs. Total " +
     money(summary.cents);
   return (
     <CartContext.Provider
       value={{
+        notice,
         lines,
         dispatch,
         ...summary,
@@ -38,6 +75,7 @@ export function CartProvider({ children }) {
       }}
     >
       {children}
+      {!open && <Toast />}
       <span className="sr" role="status">
         {status}
       </span>
@@ -246,6 +284,7 @@ function CartDialog({ dismiss }) {
       }}
     >
       <div className="drawer">
+        <Toast />
         <button
           className="close"
           aria-label="Close demo cart"

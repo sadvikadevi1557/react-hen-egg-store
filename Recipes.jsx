@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {
-  recipes,
+
   scaledIngredients,
   cartonMix,
   quote,
@@ -197,6 +197,35 @@ function RecipeDetails({ recipe }) {
 }
 
 export default function Recipes() {
+  const [attempt, retry] = useState(0);
+  const [data, setData] = useState(null);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch("/recipes.json", { signal })
+      .then(response => {
+        if (!response.ok) throw Error("Recipe request failed");
+        return response.json();
+      })
+      .then(list => {
+        if (!Array.isArray(list) || !list.length || !list.every(r =>
+          r?.id && r.name && Number.isFinite(r.eggs) && Array.isArray(r.steps) &&
+          Array.isArray(r.ingredients) && r.ingredients.every(Array.isArray)))
+          throw Error("Invalid recipes");
+        if (!signal.aborted) setData(list);
+      })
+      .catch(() => { if (!signal.aborted) setData(false); });
+    return () => controller.abort();
+  }, [attempt]);
+  if (data) return <RecipeFinder recipes={data} />;
+  return <section id="recipes" className="wrap recipes">
+    {data === null ? <p role="status">Loading recipes…</p> :
+      <div role="alert">Recipes couldn’t load. <button className="text-link"
+        onClick={() => { setData(null); retry(n => n + 1); }}>Try again</button></div>}
+  </section>;
+}
+
+function RecipeFinder({ recipes }) {
   const [time, setTime] = useState(30);
   const [level, setLevel] = useState("All");
   const [selected, setSelected] = useState(recipes[0].id);

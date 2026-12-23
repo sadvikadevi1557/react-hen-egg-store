@@ -7,8 +7,8 @@ import BoxBuilder from "./BoxBuilder";
 import { CartProvider, useCart } from "./Cart";
 import "./style.css";
 import "./shopping.css";
-import Planner from "./Planner";
-import Recipes from "./Recipes";
+const Planner = React.lazy(() => import("./Planner"));
+const Recipes = React.lazy(() => import("./Recipes"));
 import "./kitchen.css";
 
 function Logo() {
@@ -58,6 +58,25 @@ function CartButton() {
     </button>
   );
 }
+class LoadBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed
+      ? <div role="alert" className="wrap">This section couldn’t load. <button onClick={() => location.reload()}>Reload page</button></div>
+      : this.props.children;
+  }
+}
+
+function Kitchen() {
+  React.useLayoutEffect(() => {
+    const id = location.hash.slice(1);
+    if (["planner", "subscription", "recipes", "faq"].includes(id))
+      document.getElementById(id)?.scrollIntoView();
+  }, []);
+  return <><Planner /><Recipes /></>;
+}
+
 function App() {
   // A direct fragment URL can arrive before React has mounted its section.
   React.useLayoutEffect(() => {
@@ -91,12 +110,35 @@ function App() {
             <a href="#builder">Build a box</a>
             <a href="#kitchen">Plan &amp; cook</a>
           </nav>
+          <details className="jump" onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+          }} onKeyDown={e => {
+            if (e.key === "Escape") {
+              e.currentTarget.open = false;
+              e.currentTarget.querySelector("summary").focus();
+            }
+          }}>
+            <summary>Menu</summary>
+            <div onClick={e => {
+              if (!e.target.hash) return;
+              e.currentTarget.parentElement.open = false;
+              const target = document.getElementById(e.target.hash.slice(1));
+              if (target) { target.tabIndex = -1; target.focus(); }
+            }}>
+              <a href="#shop">Shop eggs</a>
+              <a href="#builder">Build a box</a>
+              <a href="#planner">Calculator</a>
+              <a href="#subscription">Subscriptions</a>
+              <a href="#recipes">Recipes</a>
+              <a href="#faq">FAQ</a>
+            </div>
+          </details>
           <CartButton />
         </div>
       </header>
       <main>
         <Story />
-        <Shop />
+        <LoadBoundary><Shop /></LoadBoundary>
         <BoxBuilder />
         <div
           className="kitchen-links"
@@ -108,13 +150,15 @@ function App() {
           <a href="#subscription">Subscriptions</a>
           <a href="#recipes">Recipe finder</a>
         </div>
-        <Planner />
-        <Recipes />
+        <LoadBoundary>
+          <React.Suspense fallback={<p className="wrap" role="status">Loading kitchen…</p>}>
+            <Kitchen />
+          </React.Suspense>
+        </LoadBoundary>
         <section id="faq" className="wrap">
           <h2>Egg questions</h2>
           <details>
-            <summary>What comes in each carton?</summary>Standard cartons have
-            12 hen eggs. The Farmhouse Mix includes four of each shell color.
+            <summary>What comes in each carton?</summary>Choose 6, 12 or 24 hen eggs. The Farmhouse Mix includes equal numbers of each shell color.
             You can also build a custom box of 6, 12 or 24 eggs.
           </details>
           <details>
@@ -139,7 +183,13 @@ function App() {
       </main>
       <footer className="wrap">
         <Logo />
-        <span>Demo store · Hen eggs only</span>
+        <div>React + Vite demo store<br /><small>Sample prices in USD · No real orders</small></div>
+        <div className="footlinks">
+          <a href="#shop">Shop</a><a href="#builder">Build a box</a>
+          <a href="#kitchen">Plan &amp; cook</a><a href="#faq">FAQ</a>
+          <a href="https://github.com/sadvikadevi1557/react-hen-egg-store">GitHub ↗</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
       </footer>
     </div>
   );

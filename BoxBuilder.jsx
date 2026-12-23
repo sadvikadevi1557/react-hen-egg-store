@@ -70,6 +70,9 @@ export default function BoxBuilder() {
             <div>
               <h3>{v.name}</h3>
               <small>{money(v.price)} / dozen</small>
+              <button className="text-link fill" disabled={!remaining}
+                aria-label={"Fill remaining with " + v.name}
+                onClick={() => adjust(i, remaining)}>Fill remaining</button>
             </div>
             <Stepper
               label={v.id + " eggs"}

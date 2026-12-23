@@ -1,21 +1,23 @@
-import { products } from "./store.js";
+import { products, catalog } from "./store.js";
 
 export const varieties = products.filter((product) => product.shell);
 export const capacities = [6, 12, 24];
 
 export function searchProducts({
+  size = "12",
   query = "",
   color = "all",
   sort = "featured",
   budget = Infinity,
 } = {}) {
   const words = query.toLowerCase().trim().split(/\s+/);
-  const matches = products.filter((item) => {
-    const text = [item.name, item.id, item.description, "12 hen eggs dozen"]
+  const matches = catalog.filter((item) => {
+    const text = [item.name, item.id, item.description, (item.size ?? 12) + " hen eggs", item.size ? "" : "dozen"]
       .join(" ")
       .toLowerCase();
     return (
-      (color === "all" || color === item.id) &&
+      (size === "all" || Number(size) === (item.size ?? 12)) &&
+      (color === "all" || color === (item.kinds ? "mixed" : item.baseId ?? item.id)) &&
       item.price <= budget &&
       words.every((word) => text.includes(word))
     );
