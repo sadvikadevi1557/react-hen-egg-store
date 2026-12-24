@@ -156,7 +156,7 @@ function BasketSlot({ kind, filled, birds }) {
       ...frames,
       { offset: 0.91, transform: "translateY(-6px) rotate(-5deg) scale(1.05)" },
       { transform: "none" },
-    ], { duration: 900, easing: "ease-in-out" });
+    ], { duration: 500, easing: "ease-in-out" });
     return () => flight.cancel();
   }, [filled, kind, birds]);
 
