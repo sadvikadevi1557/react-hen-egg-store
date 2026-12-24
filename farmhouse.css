@@ -134,6 +134,8 @@
   margin-top: 7px;
 }
 .farm-basket svg {
+  position: relative;
+  pointer-events: none;
   width: 11%;
   max-width: 35px;
   overflow: visible;

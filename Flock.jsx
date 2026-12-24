@@ -129,7 +129,48 @@ function Bird({ hen, selected }) {
     </svg>
   );
 }
+function BasketSlot({ kind, filled, birds }) {
+  const slot = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const egg = slot.current;
+    const bird = birds.current[kind];
+    if (!filled || !bird || !egg.animate || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Animate the basket egg itself so it lands exactly in its slot at any width.
+    const from = bird.getBoundingClientRect();
+    const to = egg.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - to.left - to.width / 2;
+    const dy = from.top + from.height * 0.72 - to.top - to.height / 2;
+    const lift = Math.min(135, from.height * 1.25);
+    const frames = Array.from({ length: 25 }, (_, i) => {
+      const t = i / 24;
+      const arc = 4 * t * (1 - t);
+      const x = dx * (1 - t);
+      const y = dy * (1 - t) - lift * arc;
+      return {
+        offset: t * 0.84,
+        transform: `translate(${x}px, ${y}px) rotate(${arc * 26}deg) scale(${1 + arc * 0.55})`,
+      };
+    });
+    const flight = egg.animate([
+      ...frames,
+      { offset: 0.91, transform: "translateY(-6px) rotate(-5deg) scale(1.05)" },
+      { transform: "none" },
+    ], { duration: 900, easing: "ease-in-out" });
+    return () => flight.cancel();
+  }, [filled, kind, birds]);
+
+  return (
+    <svg ref={slot} viewBox="-55 -62 110 124" aria-hidden="true">
+      {filled ? <Egg kind={kind} /> : (
+        <ellipse rx="39" ry="51" stroke="#8a997a" strokeDasharray="9 5" strokeWidth="4" fill="none" />
+      )}
+    </svg>
+  );
+}
+
 export default function Flock() {
+  const birds = React.useRef([]);
   const [index, choose] = useState(0),
     [sky, time] = useState(1),
     [fed, feed] = useState([]),
@@ -239,6 +280,7 @@ export default function Flock() {
               aria-label={"Meet " + bird[0]}
               key={i}
               className="field-bird"
+              ref={(node) => { birds.current[i] = node; }}
               data-fed={fed.includes(i)}
               style={{ left: bird[5] + "%", top: bird[6] + "%" }}
               aria-pressed={i === index}
@@ -312,20 +354,7 @@ export default function Flock() {
             {basket.length === 7 ? " · All colors collected!" : ""}
             <div>
               {flock.map((h, i) => (
-                <svg key={i} viewBox="-55 -62 110 124" aria-hidden="true">
-                  {basket.includes(i) ? (
-                    <Egg kind={i} />
-                  ) : (
-                    <ellipse
-                      rx="39"
-                      ry="51"
-                      stroke="#8a997a"
-                      strokeDasharray="9 5"
-                      strokeWidth="4"
-                      fill="none"
-                    />
-                  )}
-                </svg>
+                <BasketSlot key={i} kind={i} filled={basket.includes(i)} birds={birds} />
               ))}
             </div>
           </div>
