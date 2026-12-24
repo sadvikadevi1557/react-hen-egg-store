@@ -283,10 +283,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .field-bird:hover .bird-wing,
+  .field-bird[data-fed="false"]:hover .bird-wing,
+  .field-bird[data-fed="true"] .bird-wing,
   .field-bird[aria-pressed="true"] .bird-wing {
     animation: flap 0.5s 2;
   }
+  .field-bird[data-fed="true"] .bird-body,
   .field-bird[aria-pressed="true"] .bird-body {
     animation: peck 0.55s;
   }

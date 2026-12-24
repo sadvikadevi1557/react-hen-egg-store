@@ -130,20 +130,15 @@ function Bird({ hen, selected }) {
   );
 }
 export default function Flock() {
-  const [index, set] = useState(0),
+  const [index, choose] = useState(0),
     [sky, time] = useState(1),
     [fed, feed] = useState([]),
-    [basket, collect] = useState([]),
-    [peck, flap] = useState(0);
+    [basket, collect] = useState([]);
   const hen = flock[index],
     product = shells[index],
     ready = fed.includes(index),
     done = basket.includes(index);
   const [top, base, grass] = skies[sky];
-  function choose(i) {
-    set(i);
-    flap((n) => n + 1);
-  }
   return (
     <section className="wrap flock-section" id="flock">
       <div className="eyebrow">
@@ -244,17 +239,18 @@ export default function Flock() {
               aria-label={"Meet " + bird[0]}
               key={i}
               className="field-bird"
+              data-fed={fed.includes(i)}
               style={{ left: bird[5] + "%", top: bird[6] + "%" }}
               aria-pressed={i === index}
               onClick={() => choose(i)}
             >
               <Bird
-                key={index === i ? peck : 0}
+                key={fed.includes(i) ? "feeding" : "waiting"}
                 hen={bird}
                 selected={index === i}
               />
               {fed.includes(i) && (
-                <span className="grain" key={"grain" + peck}>
+                <span className="grain">
                   {[0, 1, 2, 3, 4].map((n) => (
                     <i
                       key={n}
@@ -300,7 +296,6 @@ export default function Flock() {
               } else if (ready) collect([...basket, index]);
               else {
                 feed([...fed, index]);
-                flap((n) => n + 1);
               }
             }}
           >
