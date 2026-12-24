@@ -302,3 +302,29 @@ test("every package has six repeating shells, a unique URL and a matching plan",
     assert.equal(quote({kind,cartons:cartonMix(size),frequency:0}).subtotal,item.price);
   }
 });
+
+import {blank,designItem,fillMix,place,recommend} from "./studio.js";
+test("custom designs preserve layout, personalization and prices",()=>{
+  const slots=fillMix(6,"Rainbow");
+  const a=designItem({...blank,slots,label:"Ada"});
+  const b=designItem({...blank,slots:place(slots,1,slots[0],0),label:"Ada"});
+  assert.notEqual(a.id,b.id);
+  assert.equal(a.price,b.price);
+  assert.equal(a.price,400);
+  assert.notEqual(a.id,designItem({...blank,slots,label:"Jo"}).id);
+  assert.equal(designItem({...blank,slots:Array(6).fill(null)}),null);
+  assert.equal(designItem({...blank,slots,wrap:7}),null);
+  assert.equal(designItem({...blank,slots:fillMix(12,"Budget")}).price,575);
+});
+test("empty slots accept new eggs and occupied ones only allow swaps",()=>{
+  assert.deepEqual(place([null,1],0,2),[2,1]);
+  assert.deepEqual(place([0,1],1,2),[0,1]);
+  assert.deepEqual(place([0,1],1,0,0),[1,0]);
+});
+test("quiz stays within each price range for every answer combination",()=>{
+  for(let h=0;h<4;h++) for(let p=0;p<4;p++) for(let c=0;c<8;c++)
+    [[0,499],[500,800],[801,1200],[0,Infinity]].forEach(([min,max],b)=>{
+      const match=recommend([h,p,c,b]);
+      assert.ok(match.price>=min&&match.price<=max);
+    });
+});

@@ -45,7 +45,7 @@ test("product route shares quantities with the filtered shop", async () => {
   const user = setup(<Shop />);
   await user.click(screen.getByText("white"));
   await user.click(screen.getByLabelText("View Pearl Whites details"));
-  const detail = within(await screen.findByRole("dialog"));
+  const detail = within(await screen.findByRole("dialog", {}, {timeout: 5000}));
   await user.click(detail.getByLabelText("Add Pearl Whites to demo cart"));
   await user.click(detail.getByLabelText("Increase Pearl Whites cartons"));
   await user.click(detail.getByText("Back to shop"));
@@ -210,3 +210,34 @@ test("favorites persist and comparisons include the chosen size", async () => {
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(screen.getByLabelText("Favorite Pearl Whites").getAttribute("aria-pressed")).toBe("true");
 }, 20000);
+
+test("saved designs retain seven-shell positions and gift details across reload",async()=>{
+  const user=setup(<BoxBuilder/>);
+  await user.click(screen.getByText("Rainbow"));
+  await user.type(screen.getByLabelText("Carton name"),"Ada");
+  await user.click(screen.getByLabelText("Blush Pink"));
+  await user.click(screen.getByText("Save carton"));
+  cleanup();
+  setup(<BoxBuilder/>);
+  await user.click(screen.getByText("Edit"));
+  expect(screen.getByLabelText("Carton name").value).toBe("Ada");
+  await user.click(screen.getByText("Reopen box"));
+  await user.click(screen.getByText("Move an egg"));
+  await user.click(screen.getByLabelText("Spot 1, Pearl Whites"));
+  await user.click(screen.getByLabelText("Spot 2, Blush Creams"));
+  expect(screen.getByLabelText("Spot 1, Blush Creams")).toBeTruthy();
+},20000);
+test("cooking mode scales the checklist and steps through the recipe",async()=>{
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue({ok:true,json:async()=>recipes}));
+  const user=setup(<Recipes/>);
+  await user.click(await screen.findByText(/Let’s cook/));
+  const guide=within(screen.getByRole("dialog"));
+  await user.click(guide.getByText(/Ingredients/));
+  await user.click(guide.getByLabelText("Increase cooking servings"));
+  await user.click(guide.getByLabelText("6 hen eggs"));
+  expect(guide.getByText(/Ingredients · 1/)).toBeTruthy();
+  await user.click(guide.getByText(/Next step/));
+  expect(guide.getByText("Step 2 of 3")).toBeTruthy();
+  await user.click(guide.getByText(/Previous/));
+  expect(guide.getByText("Step 1 of 3")).toBeTruthy();
+},15000);

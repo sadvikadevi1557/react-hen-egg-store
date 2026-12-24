@@ -15,6 +15,14 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 - `npm run test:ui` runs only the React Testing Library suite in jsdom.
 - `npm run build` builds the production frontend. Use `npm run preview` to preview it locally.
 
+## Carton studio, quiz and cooking
+
+- In Build a box, drag a shell into the tray, or select its color and activate an empty spot. Use Move an egg, then a source and destination to swap with the keyboard. Reopen the lid to edit a full tray. A quick mix replaces the tray.
+- Customize the wrap, sticker, name and note. Save carton keeps the arrangement locally. My cartons supports editing, deleting and reordering. The custom price is based on individual shell prices and can differ from a ready-made blend.
+- Find my carton ranks in-budget catalog variants by household size, preferred shells and cooking habits.
+- Let’s cook opens an illustrated checklist and step guide. The visual timer runs while the dialog stays open. Save recipes, copy a recipe link or assign servings to breakfast days. The week totals egg demand, subtracts the current cart and offers whole cartons for the difference.
+- Saved cartons (including gift notes), favorites and weekly meals use browser storage. Use sample text on shared devices.
+
 ## Carton collection
 
 The shop groups 57 size variants into 19 varieties, eight per page. Choose a default carton size, change it on any card, or use All sizes to see varieties with any qualifying price. Tap the artwork to see the branded lid and the product name for details. Compare up to three cartons, heart a variety to save it, or use Plan to transfer the selected size to the subscription draft. The planner uses the same prices as the shop. All names and prices are demo data.
@@ -46,7 +54,7 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 
 - React Router handles product paths. The shop keeps its filters local. The box builder owns its capacity and counts. Only cart state and actions need to be shared through Context.
 - The cart reducer uses immutable updates. Cart totals are calculated from lines each time, so there is no second total to synchronize. Cart badges count cartons. Checkout counts individual eggs.
-- Custom box identity is the ordered tuple of brown, white and blue quantities. The builder allows only complete boxes of 6, 12 or 24. Multiply each quantity by its dozen price in cents, add the results, divide by 12 and round once per carton. The ready-made Farmhouse Mix has its own catalog price.
+- Personalized boxes keep their slot order, seven shell options and packaging details. Original three-color cart entries remain readable. The builder allows only complete boxes of 6, 12 or 24. Multiply each quantity by its dozen price in cents, add the results, divide by 12 and round once per carton. The ready-made Farmhouse Mix has its own catalog price.
 - Tests cover animation timing, box invariants, cart merging, price arithmetic, routes, searching and validation. jsdom emulates the dialog open flag. Browser checks still matter for native modal focus, scrolling and layout.
 
 ## Story and controls
