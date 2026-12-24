@@ -11,6 +11,8 @@ const Planner = React.lazy(() => import("./Planner"));
 const Recipes = React.lazy(() => import("./Recipes"));
 import "./kitchen.css";
 import "./story.css";
+import "./collection.css";
+import "./studio.css";
 
 function Logo() {
   return (
@@ -69,16 +71,17 @@ class LoadBoundary extends React.Component {
   }
 }
 
-function Kitchen({ request }) {
+function Kitchen({ request, selection }) {
   React.useLayoutEffect(() => {
     const id = location.hash.slice(1);
     if (["planner", "subscription", "recipes", "faq"].includes(id))
       document.getElementById(id)?.scrollIntoView();
   }, []);
-  return <><Planner /><Recipes request={request} /></>;
+  return <><Planner selection={selection} /><Recipes request={request} /></>;
 }
 
 function App() {
+  const [selection, select] = React.useState(null);
   const [request, setRequest] = React.useState(null);
   const [preset, setPreset] = React.useState(null);
   // A direct fragment URL can arrive before React has mounted its section.
@@ -141,7 +144,7 @@ function App() {
       </header>
       <main>
         <Story onRecipe={setRequest} onMix={setPreset} />
-        <LoadBoundary><Shop /></LoadBoundary>
+        <LoadBoundary><Shop onRecipe={setRequest} onPlan={item => select({...item})} /></LoadBoundary>
         <BoxBuilder preset={preset} />
         <div
           className="kitchen-links"
@@ -155,7 +158,7 @@ function App() {
         </div>
         <LoadBoundary>
           <React.Suspense fallback={<p className="wrap" role="status">Loading kitchen…</p>}>
-            <Kitchen request={request} />
+            <Kitchen request={request} selection={selection} />
           </React.Suspense>
         </LoadBoundary>
         <section id="faq" className="wrap">
@@ -174,7 +177,7 @@ function App() {
             <a className="text-link" href="#subscription">
               plan
             </a>
-            . You can change or pause it until you refresh. The plan is separate
+            . You can change or pause it in this browser. The plan is separate
             from your one-time demo cart.
           </details>
           <details>

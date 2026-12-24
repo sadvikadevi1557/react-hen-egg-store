@@ -8,7 +8,9 @@ import React, {
 } from "react";
 import { boxSummary, cartReducer, totals, slots, validate } from "./commerce";
 import { catalog, money } from "./store";
-import { Portrait } from "./Egg";
+import {designItem,wraps,stamps} from "./studio";
+import {Lid} from "./Lid";
+import { Carton as Portrait } from "./Carton";
 
 const CartContext = createContext(null);
 export function useCart() {
@@ -21,9 +23,9 @@ const key = "yolkfolk.cart.v1";
 function restoreCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "[]");
-    return saved.flatMap(({id, qty, counts}) => {
+    return saved.flatMap(({id, qty, counts, design}) => {
       if (!Number.isSafeInteger(qty) || qty < 1) return [];
-      const item = Array.isArray(counts)
+      const item = design ? designItem(design) : Array.isArray(counts)
         ? boxSummary(counts.reduce((a,b) => a+b, 0), counts).item
         : catalog.find(p => p.id === id);
       return item && item.id === id ? [{item, qty}] : [];
@@ -41,7 +43,7 @@ export function CartProvider({ children }) {
   const [notice, notify] = useState(null);
   function dispatch(action) {
     update(action);
-    const item = action.item ?? lines.find(line => line.item.id === action.id)?.item;
+    const item = action.item ?? action.line?.item ?? lines.find(line => line.item.id === action.id)?.item;
     notify({text: item ? item.name + (action.type === "add" ? " added" : " · cart updated") : "Cart cleared"});
   }
   React.useEffect(() => {
@@ -51,7 +53,7 @@ export function CartProvider({ children }) {
   }, [notice]);
   React.useEffect(() => {
     try {
-      const saved = lines.map(({item, qty}) => ({id:item.id, counts:item.counts, qty}));
+      const saved = lines.map(({item, qty}) => ({id:item.id, counts:item.counts, design:item.design, qty}));
       localStorage.setItem(key, JSON.stringify(saved));
     } catch { /* Keep shopping in memory if storage is blocked. */ }
   }, [lines]);
@@ -222,6 +224,7 @@ function Line({ line, editable, remove }) {
       <div className="line-body">
         <h3>{item.name}</h3>
         {item.counts && <small>{item.description}</small>}
+        {item.design && <><Lid design={item.design}/><small>{wraps[item.design.wrap][0]} · {stamps[item.design.sticker]}</small></>}
         {editable ? (
           <>
             <Stepper
@@ -262,6 +265,7 @@ function Line({ line, editable, remove }) {
 function CartDialog({ dismiss }) {
   const { lines, count, cents, eggs, status, dispatch } = useCart();
   const [page, setPage] = useState("cart");
+  const [removed, setRemoved] = useState(null);
   const [values, setValues] = useState({ name: "", email: "", slot: "" });
   const modal = useRef(null),
     heading = useRef(null);
@@ -303,6 +307,18 @@ function CartDialog({ dismiss }) {
           }
         </h2>
         <p>No payments or real orders.</p>
+        <ol aria-label="Checkout progress" className="checkout-steps">
+          {["cart","details","review","done"].map((step,i)=>
+            <li key={step} aria-current={step===page?"step":undefined}>{["Cart","Pickup","Review","Done"][i]}</li>)}
+        </ol>
+        {page==="cart" && removed && <div className="undo">
+          <span>{removed.item.name} removed</span>
+          <button className="text-link" onClick={()=>{
+            dispatch({type:"restore",line:removed});
+            setRemoved(null);
+            heading.current.focus();
+          }}>Undo</button>
+        </div>}
         {page === "done" ? (
           <h3>Thanks for trying Yolkfolk! Your demo cart is now empty.</h3>
         ) : !count ? (
@@ -316,6 +332,7 @@ function CartDialog({ dismiss }) {
                   line={line}
                   editable={page === "cart"}
                   remove={() => {
+                    setRemoved(line);
                     dispatch({ type: "remove", id: line.item.id });
                     heading.current.focus();
                   }}

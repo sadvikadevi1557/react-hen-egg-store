@@ -1,4 +1,5 @@
-import { capacities, varieties, boxSummary } from "./commerce.js";
+import { assortment, variant } from "./store.js";
+import { capacities } from "./commerce.js";
 
 export const schedules = [
   { name: "Weekly", deliveries: 52, discount: 10 },
@@ -19,11 +20,7 @@ export function cartonMix(needed) {
 }
 
 export function priceBox(size, kind) {
-  if (size === 12) return varieties[kind];
-  return boxSummary(
-    size,
-    varieties.map((_, i) => (i === kind ? size : 0)),
-  ).item;
+  return variant(assortment[kind], size);
 }
 
 export function quote({ kind, cartons, frequency }) {

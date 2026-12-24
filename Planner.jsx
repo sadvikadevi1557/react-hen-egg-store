@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
-import { capacities, varieties } from "./commerce";
+import { assortment as varieties, shellPattern } from "./store";
+import { capacities } from "./commerce";
 import { consumption, quote, schedules, cartonMix } from "./planning";
 import { money } from "./store";
 import { Stepper } from "./Cart";
@@ -61,8 +62,8 @@ function Calculator({ apply }) {
       <div className="estimate">
         <svg className="pair-art" viewBox="0 0 190 150" aria-hidden="true">
           <ellipse cx="97" cy="126" rx="84" ry="11" fill="#153c27" />
-          <Egg kind={kind} x={68} y={70} angle={-17} />
-          <Egg kind={kind} x={119} y={84} angle={30} size={0.92} />
+          <Egg kind={shellPattern(varieties[kind])[0]} x={68} y={70} angle={-17} />
+          <Egg kind={shellPattern(varieties[kind])[1]} x={119} y={84} angle={30} size={0.92} />
         </svg>
         <div role="status">
           {result ? (
@@ -135,13 +136,30 @@ function SavedPlan({ saved, edit, toggle, remove }) {
   );
 }
 
-export default function Planner() {
-  const [draft, setDraft] = useState({
-    kind: 0,
-    frequency: 0,
-    cartons: cartonMix(12),
+export default function Planner({ selection }) {
+
+  const [saved, setSaved] = useState(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem("yolkfolk.plan.v1"));
+      if (!data) return null;
+      const kind = varieties.findIndex(v => v.id === data.id);
+      if (kind < 0 || !Number.isInteger(data.frequency) || !schedules[data.frequency] ||
+          !capacities.every(s => Number.isInteger(data.cartons[s]) && data.cartons[s]>=0 && data.cartons[s]<=12)) return null;
+      return {kind, cartons:data.cartons, frequency:data.frequency, paused:!!data.paused};
+    } catch { return null; }
   });
-  const [saved, setSaved] = useState(null);
+  const [draft, setDraft] = useState(saved ?? {kind:0,frequency:0,cartons:cartonMix(12)});
+  React.useEffect(() => {
+    try {
+      localStorage.setItem("yolkfolk.plan.v1", JSON.stringify(saved && {...saved, id:varieties[saved.kind].id}));
+    } catch { /* Storage may be disabled. */ }
+  }, [saved]);
+  React.useEffect(() => {
+    if (!selection) return;
+    const kind = varieties.findIndex(v => v.id === (selection.baseId ?? selection.id));
+    setDraft({kind, cartons:cartonMix(selection.size ?? 12), frequency:0});
+    setMessage("Planning " + selection.name);
+  }, [selection]);
   const [message, setMessage] = useState("");
   const heading = useRef(null);
   const cost = quote(draft);
@@ -167,7 +185,7 @@ export default function Planner() {
             Set your rhythm.
           </h2>
           <p>
-            Plan repeat deliveries. One demo plan per visit, cleared on refresh.
+            Plan repeat deliveries. Save one demo plan in this browser.
             No orders or charges.
           </p>
           <div className="plan-grid">
@@ -202,7 +220,7 @@ export default function Planner() {
                     height="42"
                     aria-hidden="true"
                   >
-                    <Egg kind={draft.kind} />
+                    <Egg kind={shellPattern(varieties[draft.kind])[capacities.indexOf(size)]} />
                   </svg>
                   <strong>{size}-egg cartons</strong>
                   <Stepper
@@ -250,7 +268,7 @@ export default function Planner() {
                   setMessage(
                     saved
                       ? "Demo plan updated."
-                      : "Demo plan saved for this visit.",
+                      : "Demo plan saved.",
                   );
                 }}
               >

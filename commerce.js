@@ -1,4 +1,4 @@
-import { products, catalog } from "./store.js";
+import { products, shells, catalog, composition, category } from "./store.js";
 
 export const varieties = products.filter((product) => product.shell);
 export const capacities = [6, 12, 24];
@@ -7,17 +7,19 @@ export function searchProducts({
   size = "12",
   query = "",
   color = "all",
+  group = "all",
   sort = "featured",
   budget = Infinity,
 } = {}) {
   const words = query.toLowerCase().trim().split(/\s+/);
   const matches = catalog.filter((item) => {
-    const text = [item.name, item.id, item.description, (item.size ?? 12) + " hen eggs", item.size ? "" : "dozen"]
+    const text = [item.name, item.id, item.description, category(item), composition(item), (item.size ?? 12) + " hen eggs", item.size ? "" : "dozen"]
       .join(" ")
       .toLowerCase();
     return (
       (size === "all" || Number(size) === (item.size ?? 12)) &&
-      (color === "all" || color === (item.kinds ? "mixed" : item.baseId ?? item.id)) &&
+      (group === "all" || category(item) === group) &&
+      (color === "all" || color === (item.shell ? item.baseId ?? item.id : "mixed")) &&
       item.price <= budget &&
       words.every((word) => text.includes(word))
     );
@@ -32,17 +34,17 @@ export function searchProducts({
 export function boxSummary(size, counts) {
   if (
     !capacities.includes(size) ||
-    counts.length !== varieties.length ||
+    ![varieties.length,shells.length].includes(counts.length) ||
     counts.some((n) => !Number.isInteger(n) || n < 0)
   )
     throw new RangeError("Invalid box");
   const filled = counts.reduce((sum, n) => sum + n, 0);
   if (filled > size) throw new RangeError("Box is over capacity");
   const price = Math.round(
-    counts.reduce((sum, n, i) => sum + n * varieties[i].price, 0) / 12,
+    counts.reduce((sum, n, i) => sum + n * shells[i].price, 0) / 12,
   );
   const description = counts
-    .map((n, i) => (n ? n + " " + varieties[i].id : ""))
+    .map((n, i) => (n ? n + " " + shells[i].id : ""))
     .filter(Boolean)
     .join(" · ");
   return {
@@ -66,6 +68,11 @@ export function cartReducer(lines, action) {
   switch (action.type) {
     case "clear":
       return [];
+    case "restore":
+      return lines.some(line => line.item.id === action.line.item.id)
+        ? lines.map(line => line.item.id === action.line.item.id
+          ? {...line, qty:line.qty + action.line.qty} : line)
+        : [...lines, action.line];
     case "remove":
       return lines.filter((line) => line.item.id !== action.id);
     case "add": {

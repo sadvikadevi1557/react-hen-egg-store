@@ -140,16 +140,18 @@ test("recipe filters, scaling and shopping for full cartons", async () => {
   await user.selectOptions(screen.getByLabelText("Eggs for this recipe"), "1");
   await user.click(screen.getByText(/Add 18 eggs to cart/));
   const cart = within(screen.getByRole("dialog"));
-  expect(cart.getByText("Pearl Whites")).toBeTruthy();
-  expect(cart.getByText("Custom box of 6")).toBeTruthy();
+  expect(cart.getByRole("heading", {name:"Pearl Whites"})).toBeTruthy();
+  expect(cart.getByText("Pearl Whites · 6")).toBeTruthy();
   expect(cart.getByText("$8.63")).toBeTruthy();
 }, 20000);
 
 test("carton sizes have distinct prices and survive remount", async () => {
   const user = setup(<Shop />);
   await user.selectOptions(screen.getByLabelText("Carton size"), "all");
-  expect(screen.getAllByRole("article")).toHaveLength(21);
+  expect(screen.getByText("19 of 19 varieties")).toBeTruthy();
+  await user.click(screen.getByLabelText("Pearl Whites 6 eggs"));
   await user.click(screen.getByLabelText("Add Pearl Whites · 6 to demo cart"));
+  await user.click(screen.getByLabelText("Pearl Whites 12 eggs"));
   await user.click(screen.getByLabelText("Add Pearl Whites to demo cart"));
   expect(screen.getByText("Pearl Whites added")).toBeTruthy();
   cleanup();
@@ -191,3 +193,20 @@ test("reduced motion story supports custom mixes and recipe selection", async ()
   await user.click(screen.getByText(/Replay/));
   expect(screen.getByText("Good mornings")).toBeTruthy();
 }, 15000);
+
+test("favorites persist and comparisons include the chosen size", async () => {
+  const user = setup(<Shop />);
+  await user.click(screen.getByLabelText("Favorite Pearl Whites"));
+  await user.click(screen.getByLabelText("Pearl Whites 24 eggs"));
+  await user.click(screen.getByLabelText("Compare Pearl Whites"));
+  await user.click(screen.getByLabelText("Compare Chestnut Browns"));
+  await user.click(screen.getByText(/Compare .2\/3/));
+  const comparison = within(screen.getByRole("dialog"));
+  expect(comparison.getByText("24 eggs · $11.50")).toBeTruthy();
+  expect(comparison.getByText("12 eggs · $6.50")).toBeTruthy();
+  cleanup();
+  setup(<Shop />);
+  await user.click(screen.getByText(/Wishlist/));
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByLabelText("Favorite Pearl Whites").getAttribute("aria-pressed")).toBe("true");
+}, 20000);

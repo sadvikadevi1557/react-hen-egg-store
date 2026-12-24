@@ -1,6 +1,6 @@
 # Yolkfolk
 
-A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Seven blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Nineteen blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
 
 [Live demo](https://yolkfolk.vercel.app/) · [GitHub](https://github.com/sadvikadevi1557/react-hen-egg-store)
 
@@ -15,6 +15,10 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 - `npm run test:ui` runs only the React Testing Library suite in jsdom.
 - `npm run build` builds the production frontend. Use `npm run preview` to preview it locally.
 
+## Carton collection
+
+The shop groups 57 size variants into 19 varieties, eight per page. Choose a default carton size, change it on any card, or use All sizes to see varieties with any qualifying price. Tap the artwork to see the branded lid and the product name for details. Compare up to three cartons, heart a variety to save it, or use Plan to transfer the selected size to the subscription draft. The planner uses the same prices as the shop. All names and prices are demo data.
+
 ## Interactive breakfast story
 
 Greet Henrietta, choose shell colors in the bowl and use Build this box to prefill a dozen. Select a dish in the pan and open its recipe. Use the chapter controls to revisit scenes or skip ahead. The greeting and selections are local to the current visit.
@@ -28,13 +32,13 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. No data leaves the browser. Pickup details stay in memory.
 
 6. Open Plan & cook. Set three people and five eggs each per week. The calculator suggests a six and a dozen for 15 eggs, leaving three extra. Use this weekly mix to transfer the selection to the subscription planner.
-7. Change the delivery schedule and compare per-delivery savings and the monthly average. Save, pause, resume, edit and cancel the demo plan. One saved plan lives in React state until refresh. Edits only affect the saved plan after Update demo plan.
+7. Change the delivery schedule and compare per-delivery savings and the monthly average. Save, pause, resume, edit and cancel the demo plan. The saved plan and wishlist persist in this browser when storage is available. Edits only affect the saved plan after Update demo plan.
 8. In Recipe finder, select Spinach frittata and try five servings. The recipe calls for 15 eggs. Choose Pearl Whites and add 18 eggs for $8.63. The cart contains only eggs.
 
 ## Planning and cooking
 
 - Planner.jsx separates calculator input, the editable plan and the saved plan. Recipes.jsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
-- planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Existing cart contents are separate from each new recipe addition.
+- planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Recipe suggestions count existing cart eggs unless you uncheck that option.
 - The calculator assumes the same purchases every week and does not carry over unused eggs. It accepts 1–12 people and 1–14 eggs per person per week. Monthly estimates average annual purchases over 12 months.
 - Sample discounts are 10% weekly, 8% every two weeks and 5% monthly. Savings are rounded in cents per delivery, using 52, 26 and 12 deliveries per year respectively. Changing frequency keeps the carton quantities per delivery fixed. The planner is independent of checkout and creates no actual recurring orders.
 

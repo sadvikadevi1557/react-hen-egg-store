@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { catalog, money } from "./store";
-import { Portrait } from "./Egg";
+import { baseOf, catalog, money, composition, variant, category } from "./store";
+import { Carton } from "./Carton";
 import { Buy, Toast, useCart } from "./Cart";
 
 export default function ProductDetail() {
@@ -20,7 +20,8 @@ export default function ProductDetail() {
       el.close();
       document.title = title;
     };
-  }, [item]);
+  }, []);
+  React.useLayoutEffect(() => { document.title = (item?.name ?? "Product unavailable") + " · Yolkfolk"; }, [item]);
   function leave() {
     if (location.state?.fromShop) navigate(-1);
     else {
@@ -54,16 +55,21 @@ export default function ProductDetail() {
         </button>
         {item ? (
           <div className="detail-grid">
-            <Portrait product={item} />
+            <Carton product={item} />
             <div>
               <div className="eyebrow">
                 <span />
-                Hen eggs
+                {category(item)}
               </div>
-              <h1 id="detail-title">{item.name}</h1>
+              <h1 id="detail-title">{baseOf(item).name}</h1>
               <p>{item.description}</p>
+              <p className="contents">{composition(item)}</p>
+              <div className="sizes" role="group" aria-label="Choose carton size">
+                {[6,12,24].map(n=><button key={n} aria-pressed={(item.size??12)===n}
+                  onClick={()=>navigate("/eggs/"+variant(item,n).id,{replace:true,state:location.state})}>{n} eggs</button>)}
+              </div>
               <h3 className="total">
-                {item.size ?? 12} eggs <span>{money(item.price)}</span>
+                {money(item.price/(item.size??12))} / egg <span>{money(item.price)}</span>
               </h3>
               <Buy item={item} />
               <div className="detail-actions">

@@ -9,6 +9,7 @@ import {
 import { capacities } from "./commerce";
 import { money } from "./store";
 import { useCart, Stepper } from "./Cart";
+import {CookActions,Week,useLocalList} from "./Cooking";
 import { VarietySelect } from "./Planner";
 
 function Plate({ id }) {
@@ -126,12 +127,14 @@ function Plate({ id }) {
   );
 }
 
-function RecipeDetails({ recipe }) {
-  const [servings, setServings] = useState(2);
+function RecipeDetails({ recipe, initial, ...tools }) {
+  const [servings, setServings] = useState(initial);
   const [kind, setKind] = useState(0);
-  const { dispatch, openCart } = useCart();
+  const { dispatch, openCart, eggs } = useCart();
+  const [useExisting, setUseExisting] = useState(true);
   const needed = recipe.eggs * servings;
-  const cartons = cartonMix(needed);
+  const missing = Math.max(0, needed - (useExisting ? eggs : 0));
+  const cartons = cartonMix(missing);
   const box = quote({ kind, cartons, frequency: 0 });
   function add() {
     for (const size of capacities) {
@@ -158,6 +161,7 @@ function RecipeDetails({ recipe }) {
           onChange={(delta) => setServings(servings + delta)}
         />
       </div>
+      <CookActions {...tools} {...{recipe, servings, setServings, Plate}}/>
       <div className="recipe-columns">
         <div>
           <h4>Ingredients</h4>
@@ -182,13 +186,14 @@ function RecipeDetails({ recipe }) {
           value={kind}
           onChange={setKind}
         />
+        {eggs > 0 && <label><input type="checkbox" checked={useExisting}
+          onChange={e => setUseExisting(e.target.checked)} /> Count the {eggs} eggs in my cart</label>}
         <p role="status">
-          Recipe needs {needed} {needed === 1 ? "egg" : "eggs"}. Sold in full
-          cartons · {box.label}
-          {box.eggs > needed ? " (" + (box.eggs - needed) + " extra)" : ""}.
+          Recipe needs {needed} {needed === 1 ? "egg" : "eggs"}. {missing ? "Sold in full cartons · " + box.label : "You have enough eggs."}
+          {box.eggs > missing ? " (" + (box.eggs - missing) + " extra)" : ""}.
         </p>
         <button className="primary" onClick={add}>
-          Add {box.eggs} eggs to cart · {money(box.subtotal)}
+          {missing ? "Add "+box.eggs+" eggs to cart · "+money(box.subtotal) : "View demo cart"}
         </button>
         <small>
           Only hen eggs are added. Other ingredients are for the recipe.
@@ -230,16 +235,25 @@ export default function Recipes({ request }) {
 function RecipeFinder({ recipes, request }) {
   const [time, setTime] = useState(30);
   const [level, setLevel] = useState("All");
-  const [selected, setSelected] = useState(recipes[0].id);
+  const [favorites,setFavorites]=useLocalList("yolkfolk.recipes.v1");
+  const [week,setWeek]=useLocalList("yolkfolk.week.v1");
+  const [onlySaved,showSaved]=useState(false);
+  const [initial,start]=useState({n:2,id:0});
+  const [selected, setSelected] = useState(()=>new URLSearchParams(location.search).get("recipe")||recipes[0].id);
+  function choose(id,n=2) {
+    setTime(30);setLevel("All");showSaved(false);setSelected(id);
+    start(old=>({n,id:old.id+1}));
+    requestAnimationFrame(()=>document.querySelector(".recipe-card")?.scrollIntoView?.({block:"start"}));
+  }
   React.useEffect(() => {
     if (request) {
       setTime(30);
       setLevel("All");
-      setSelected(request.id);
+      showSaved(false);start(old=>({n:2,id:old.id+1}));setSelected(request.id);
     }
   }, [request]);
   const matches = recipes.filter(
-    (r) => r.minutes <= time && (level === "All" || r.level === level),
+    (r) => (!onlySaved||favorites.includes(r.id)) && r.minutes <= time && (level === "All" || r.level === level),
   );
   const recipe = matches.find((r) => r.id === selected) ?? matches[0];
   return (
@@ -253,6 +267,8 @@ function RecipeFinder({ recipes, request }) {
         Recipe finder
       </div>
       <h2 id="recipes-title">What's cooking?</h2>
+      <button className="text-link" aria-pressed={onlySaved} onClick={()=>showSaved(!onlySaved)}>{onlySaved?"All recipes":"♥ Favorites ("+favorites.length+")"}</button>
+      <Week {...{week,setWeek,recipes,choose,VarietySelect}}/>
       <div className="recipe-grid">
         <div>
           <div className="number-pair">
@@ -282,7 +298,7 @@ function RecipeFinder({ recipes, request }) {
               <button
                 key={r.id}
                 aria-pressed={r === recipe}
-                onClick={() => setSelected(r.id)}
+                onClick={() => {setSelected(r.id);start({n:2,id:0});}}
               >
                 <Plate id={r.id} />
                 <span>
@@ -296,14 +312,14 @@ function RecipeFinder({ recipes, request }) {
           </div>
         </div>
         {recipe ? (
-          <RecipeDetails key={recipe.id} recipe={recipe} />
+          <RecipeDetails key={recipe.id+initial.id} recipe={recipe} initial={initial.n} {...{week,setWeek,favorites,setFavorites}} />
         ) : (
           <div className="empty">
             <h3 role="status">No recipes match both filters.</h3>
             <button
               className="text-link"
               onClick={() => {
-                setTime(30);
+                showSaved(false);setTime(30);
                 setLevel("All");
               }}
             >

@@ -1,7 +1,7 @@
 import test from "node:test";
 import recipes from "./public/recipes.json" with {type:"json"};
 import assert from "node:assert/strict";
-import { journey, money, products } from "./store.js";
+import { journey, money, products, catalog, composition, shellPattern, assortment } from "./store.js";
 
 test("egg descends past the rim of a stationary bowl and settles whole", () => {
   const before = journey(0.39),
@@ -222,7 +222,7 @@ test("multi-word search and sorting leave featured order unchanged", () => {
     searchProducts({ query: "  WHiTe pearl ", color: "white", budget: 600 }),
     [products[1]],
   );
-  assert.equal(searchProducts({ sort: "high" })[0].id, "blue");
+  assert.equal(searchProducts({ sort: "high" })[0].id, "cocoa");
   assert.equal(products[0].id, "brown");
 });
 test("invalid pickup data never passes checkout", () => {
@@ -285,8 +285,20 @@ test("Pearl & Meadow filters as mixed and totals all three sizes", () => {
     .filter(item => (item.baseId ?? item.id) === "pearl-meadow");
   assert.equal(cartons.length, 3);
   for (const item of cartons) {
-    assert.deepEqual(item.kinds, [1, 2, 1]);
+    const half = (item.size ?? 12) / 2;
+    assert.equal(composition(item), half+" white · "+half+" blue");
     const eggs = item.size ?? 12;
     assert.deepEqual(totals([{item, qty: 1}]), {count: 1, eggs, cents: eggs * 700 / 12});
+  }
+});
+
+test("every package has six repeating shells, a unique URL and a matching plan", () => {
+  assert.equal(new Set(catalog.map(p=>p.id)).size,57);
+  for (const item of catalog) {
+    const kind = assortment.findIndex(p=>p.id===(item.baseId??item.id));
+    const size = item.size??12;
+    assert.equal(shellPattern(item).length,6);
+    assert.equal(composition(item).split(" · ").reduce((sum,s)=>sum+parseInt(s),0),size);
+    assert.equal(quote({kind,cartons:cartonMix(size),frequency:0}).subtotal,item.price);
   }
 });
