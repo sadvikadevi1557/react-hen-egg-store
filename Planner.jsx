@@ -4,6 +4,8 @@ import { capacities } from "./commerce";
 import { consumption, quote, schedules, cartonMix } from "./planning";
 import { money } from "./store";
 import { Stepper } from "./Cart";
+import Calendar from "./Calendar";
+import {today,validDay,plusDays} from "./dates";
 import { Egg } from "./Egg";
 
 export function VarietySelect({ value, onChange, label = "Egg variety" }) {
@@ -145,7 +147,7 @@ export default function Planner({ selection }) {
       const kind = varieties.findIndex(v => v.id === data.id);
       if (kind < 0 || !Number.isInteger(data.frequency) || !schedules[data.frequency] ||
           !capacities.every(s => Number.isInteger(data.cartons[s]) && data.cartons[s]>=0 && data.cartons[s]<=12)) return null;
-      return {kind, cartons:data.cartons, frequency:data.frequency, paused:!!data.paused};
+      return {kind, start:validDay(data.start)?data.start:plusDays(today(),1),skips:Array.isArray(data.skips)?data.skips.filter(validDay):[], cartons:data.cartons, frequency:data.frequency, paused:!!data.paused};
     } catch { return null; }
   });
   const [draft, setDraft] = useState(saved ?? {kind:0,frequency:0,cartons:cartonMix(12)});
@@ -163,6 +165,8 @@ export default function Planner({ selection }) {
   const [message, setMessage] = useState("");
   const heading = useRef(null);
   const cost = quote(draft);
+  const start = draft.start ?? plusDays(today(),1);
+  const valid = validDay(start) && (start>=today()||start===saved?.start);
   function update(changes) {
     setDraft((current) => ({ ...current, ...changes }));
     setMessage("");
@@ -212,6 +216,9 @@ export default function Planner({ selection }) {
                   </select>
                 </label>
               </div>
+              <label className="field delivery-date">First delivery
+                <input type="date" min={saved?.start===start && start<today()?start:today()} value={start} onChange={e=>update({start:e.target.value})}/>
+              </label>
               {capacities.map((size) => (
                 <div className="choice" key={size}>
                   <svg
@@ -262,9 +269,9 @@ export default function Planner({ selection }) {
               </div>
               <button
                 className="primary"
-                disabled={!cost.eggs}
+                disabled={!cost.eggs||!valid}
                 onClick={() => {
-                  setSaved({ ...draft, paused: saved?.paused ?? false });
+                  setSaved({ ...draft,start,skips:saved?.start===start&&saved.frequency===draft.frequency?saved.skips:[], paused: saved?.paused ?? false });
                   setMessage(
                     saved
                       ? "Demo plan updated."
@@ -283,6 +290,7 @@ export default function Planner({ selection }) {
           <p role="status" className="plan-message">
             {message}
           </p>
+          {saved && <Calendar key={saved.start+"-"+saved.frequency} plan={saved} change={setSaved}/>}
           {saved && (
             <SavedPlan
               saved={saved}

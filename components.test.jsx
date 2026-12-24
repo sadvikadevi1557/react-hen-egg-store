@@ -148,7 +148,7 @@ test("recipe filters, scaling and shopping for full cartons", async () => {
 test("carton sizes have distinct prices and survive remount", async () => {
   const user = setup(<Shop />);
   await user.selectOptions(screen.getByLabelText("Carton size"), "all");
-  expect(screen.getByText("19 of 19 varieties")).toBeTruthy();
+  expect(screen.getByText("23 of 23 varieties")).toBeTruthy();
   await user.click(screen.getByLabelText("Pearl Whites 6 eggs"));
   await user.click(screen.getByLabelText("Add Pearl Whites · 6 to demo cart"));
   await user.click(screen.getByLabelText("Pearl Whites 12 eggs"));

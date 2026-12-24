@@ -28,6 +28,7 @@ function Shell({ kind }) {
     </svg>
   );
 }
+import Preview from "./Preview";
 import { Lid } from "./Lid";
 export default function BoxBuilder({ preset }) {
   const [slots, setSlots] = useState(Array(12).fill(null));
@@ -415,7 +416,7 @@ export default function BoxBuilder({ preset }) {
             <div role="status">{feedback}</div>
           </div>
           <div className="customize">
-            <h3>Make it yours</h3>
+            <div className="packing-head"><h3>Make it yours</h3><Preview design={design}/></div>
             <div className="swatches">
               {wraps.map(([name, hex], i) => (
                 <button

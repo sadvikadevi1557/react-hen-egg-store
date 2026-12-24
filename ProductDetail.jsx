@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { baseOf, catalog, money, composition, variant, category } from "./store";
+import Preview from "./Preview";
 import { Carton } from "./Carton";
 import { Buy, Toast, useCart } from "./Cart";
 
@@ -55,7 +56,7 @@ export default function ProductDetail() {
         </button>
         {item ? (
           <div className="detail-grid">
-            <Carton product={item} />
+            <div><Carton product={item} /><Preview product={item}/></div>
             <div>
               <div className="eyebrow">
                 <span />

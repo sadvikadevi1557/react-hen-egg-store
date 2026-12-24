@@ -12,7 +12,10 @@ const Recipes = React.lazy(() => import("./Recipes"));
 import "./kitchen.css";
 import "./story.css";
 import "./collection.css";
+import Flock from "./Flock";
+import Seasons from "./Seasons";
 import "./studio.css";
+import "./farmhouse.css";
 
 function Logo() {
   return (
@@ -91,7 +94,7 @@ function App() {
       [
         "shop",
         "builder",
-        "faq",
+        "flock","seasons","faq",
         "kitchen",
         "planner",
         "subscription",
@@ -133,6 +136,8 @@ function App() {
             }}>
               <a href="#shop">Shop eggs</a>
               <a href="#builder">Build a box</a>
+              <a href="#flock">Meet the flock</a>
+              <a href="#seasons">Seasonal eggs</a>
               <a href="#planner">Calculator</a>
               <a href="#subscription">Subscriptions</a>
               <a href="#recipes">Recipes</a>
@@ -146,6 +151,8 @@ function App() {
         <Story onRecipe={setRequest} onMix={setPreset} />
         <LoadBoundary><Shop onRecipe={setRequest} onPlan={item => select({...item})} /></LoadBoundary>
         <BoxBuilder preset={preset} />
+        <Flock/>
+        <Seasons/>
         <div
           className="kitchen-links"
           id="kitchen"
@@ -203,7 +210,7 @@ function App() {
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <CartProvider>
-      <App />
+      <App/>
     </CartProvider>
   </BrowserRouter>,
 );

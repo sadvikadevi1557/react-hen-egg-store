@@ -1,6 +1,6 @@
 # Yolkfolk
 
-A static React storefront for hen eggs only. Prices are sample USD amounts per carton. Nineteen blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. There is no server-side application, data collection, payment processing, or order submission.
+A React storefront for hen eggs only. Prices are sample USD amounts per carton. Twenty-three blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. Checkout is a local simulation without payment processing or order submission.
 
 [Live demo](https://yolkfolk.vercel.app/) · [GitHub](https://github.com/sadvikadevi1557/react-hen-egg-store)
 
@@ -8,7 +8,7 @@ The Vercel rewrite serves React Router links under /eggs/. Recipes load from pub
 
 ## Local use
 
-Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on a fresh checkout. Dependencies are already installed in the working folder.
+Use Node.js 24 and npm. This project was tested on Node 24. Run `npm ci` on a fresh checkout. Dependencies are already installed in the working folder.
 
 - `npm run dev` starts Vite. Open the local URL it prints.
 - `npm test` runs the Node logic tests and Vitest component suite.
@@ -25,7 +25,7 @@ Use Node.js 22.12+ and npm. This project was tested on Node 24. Run `npm ci` on 
 
 ## Carton collection
 
-The shop groups 57 size variants into 19 varieties, eight per page. Choose a default carton size, change it on any card, or use All sizes to see varieties with any qualifying price. Tap the artwork to see the branded lid and the product name for details. Compare up to three cartons, heart a variety to save it, or use Plan to transfer the selected size to the subscription draft. The planner uses the same prices as the shop. All names and prices are demo data.
+The shop groups 69 size variants into 23 varieties, eight per page. Choose a default carton size, change it on any card, or use All sizes to see varieties with any qualifying price. Tap the artwork to see the branded lid and the product name for details. Compare up to three cartons, heart a variety to save it, or use Plan to transfer the selected size to the subscription draft. The planner uses the same prices as the shop. All names and prices are demo data.
 
 ## Interactive breakfast story
 
@@ -37,7 +37,7 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 2. Search for "pearl" and select a shell color and price limit. Combine incompatible filters to show the empty state. Reset and sort by price. The displayed list is derived from controls and the original catalog stays in featured order.
 3. Open Pearl Whites at `/eggs/white`. React Router renders a native modal with a shareable path. Add a carton and use browser Back. The catalog retains its filters and reflects the same cart quantity. Unknown IDs show a recovery link.
 4. Build a box of six with two eggs of each color. It costs $3.42. Try adding a seventh egg. Add the completed box twice and show the merged cart line. Change a color and show how a different mix creates a separate line.
-5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. No data leaves the browser. Pickup details stay in memory.
+5. Start demo checkout. Submit an empty form to demonstrate inline errors and first-error focus. Use sample details, review the order, edit the pickup window and finish. Checkout data stays in the browser. Pickup details stay in memory.
 
 6. Open Plan & cook. Set three people and five eggs each per week. The calculator suggests a six and a dozen for 15 eggs, leaving three extra. Use this weekly mix to transfer the selection to the subscription planner.
 7. Change the delivery schedule and compare per-delivery savings and the monthly average. Save, pause, resume, edit and cancel the demo plan. The saved plan and wishlist persist in this browser when storage is available. Edits only affect the saved plan after Update demo plan.
@@ -72,6 +72,16 @@ Tab through controls and use Enter or Space on buttons. Choose a shell color, ad
 - main.jsx assembles the app. Shop.jsx contains product routes and filters. BoxBuilder.jsx draws the tray and controls.
 - Cart.jsx provides the cart context, shared controls, drawer and validated checkout. commerce.js contains pure business logic. store.js holds the catalog, currency formatter and animation math.
 - style.css and shopping.css include the responsive layouts, focus states and motion preferences.
+
+## Farm and delivery walkthrough
+
+- Visit Meet the Flock, switch the light, feed the hens and collect all seven eggs. Open a hen's profile to explore her carton.
+- Browse six seasonal collections. Open the 3D preview, drag or use arrow keys to rotate and toggle the lid. Try a personalized carton in the builder. The flat illustration remains available without WebGL.
+- Choose a first delivery date and save a demo plan. Skip or restore dates on the calendar. Plans stay in the browser and never schedule real deliveries.
+
+## Static hosting
+
+Deploy the Vite build output in dist. All shopping features run in the browser. No database or account setup is needed.
 
 ## Browser checks after setup
 

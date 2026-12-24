@@ -69,6 +69,10 @@ const collections = [
   ["family","Family Feast","Everyday",675,"#d9e3b9",[0,0,1,0,0,1],"Chestnut browns with a third pearl white."],
   ["discovery","Discovery Box","Everyday",835,"#dfdfcd",[0,4,3,2,5,1],"A sampler of six shells for curious cooks."],
   ["spring","Spring Blossom","Seasonal",820,"#f5d6db",[6,5,1,6,5,1],"A spring trio of mint, blush and white."],
+  ["summer","Summer Sunrise","Seasonal",795,"#ffe3a3",[0,5,1,0,5,1],"Honey brown, warm blush and white for sunny mornings."],
+  ["winter","Christmas Breakfast","Seasonal",885,"#d1e4d7",[3,1,4,1,3,4],"Olive, pearl and cocoa shells for a festive table."],
+  ["valentine","Valentine’s Brunch","Seasonal",810,"#fad6da",[5,1,5,4,1,5],"A blush pink mix with pearl and cocoa accents."],
+  ["easter","Easter Rainbow","Seasonal",890,"#e8def6",[6,1,5,2,3,0],"Six spring shades for the Easter table."],
   ["autumn","Autumn Harvest","Seasonal",880,"#efc79d",[0,3,4,0,3,4],"Chestnut, olive and cocoa in equal measure."],
 ].map(([id,name,group,price,color,pattern,description]) =>
   ({id,name,group,price,color,pattern,description}));

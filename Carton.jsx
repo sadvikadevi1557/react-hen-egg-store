@@ -12,7 +12,7 @@ export const Carton = memo(function Carton({product, open=true}) {
   const dx = cols === 3 ? 68 : 44;
   const dy = rows === 4 ? 31 : 54;
   const width = dx*cols+18, height = dy*rows+13;
-  const ink = inks[pattern[0]];
+  const ink = ({summer:"#995926",winter:"#264936",valentine:"#992d49",autumn:"#88411e",spring:"#4a7150",easter:"#695687"})[baseOf(product).id]??inks[pattern[0]];
   return <svg viewBox="0 0 360 245" className={"portrait carton-art"+(open?" unpacked":"")}
     role="img" aria-label={product.name+", "+composition(product)} style={{background:product.color}}>
     <defs>

@@ -143,6 +143,7 @@ export default function Shop({onPlan,onRecipe}) {
       <div className="eyebrow"><span/>The egg shop</div>
       <div className="shop-head">
         <h2 id="shop-title" ref={heading} tabIndex={-1}>Pick your carton.</h2>
+        <a className="text-link" href="#flock">Visit the farm ↓</a>
         <QuizButton onRecipe={onRecipe}/>
         <a href="#builder" className="primary">Build your own box <span>↓</span></a>
       </div>

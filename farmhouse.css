@@ -1,0 +1,390 @@
+.flock-section,
+.seasonal,
+.calendar {
+  scroll-margin-top: calc(var(--header) + 12px);
+}
+.flock-section,
+.seasonal {
+  padding: 44px 0;
+}
+.flock-section h2,
+.seasonal h2 {
+  margin: 14px 0 20px;
+  overflow-wrap: anywhere;
+}
+.flock-title,
+.season-card,
+.pasture,
+.calendar {
+  display: grid;
+  align-items: center;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+.flock-title {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pasture {
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--ink);
+  gap: 0;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+}
+.field-art {
+  position: relative;
+  min-height: 390px;
+  isolation: isolate;
+}
+.field-art > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.field-bird {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 17%;
+  border-radius: 45%;
+}
+.field-bird svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 2px #203d231c);
+}
+.field-bird:nth-child(3n) svg {
+  transform: scaleX(-1);
+}
+.field-bird[aria-pressed="true"] {
+  z-index: 1;
+}
+.field-bird:focus-visible {
+  outline-color: white;
+}
+.bird-wing {
+  transform-origin: 79px 63px;
+}
+.bird-body {
+  transform-origin: 60px 92px;
+}
+.grain {
+  position: absolute;
+  bottom: 7%;
+  left: 75%;
+  width: 34%;
+}
+.grain i {
+  position: absolute;
+  width: 7px;
+  height: 4px;
+  background: #ffdf74;
+  border-radius: 50%;
+  transform: rotate(33deg);
+}
+.grain i:nth-child(even) {
+  bottom: -12px;
+}
+.hen-card {
+  padding: clamp(20px, 3vw, 44px);
+  color: var(--paper);
+}
+.hen-card small {
+  color: #ffd46a;
+  display: block;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.hen-card h3 {
+  font-size: clamp(34px, 4vw, 56px);
+}
+.hen-card p {
+  min-height: 3em;
+  max-width: 38ch;
+}
+.hen-card .primary,
+.season-card .primary {
+  width: 100%;
+}
+.hen-card .primary {
+  background: var(--gold);
+  color: var(--ink);
+}
+.hen-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 650;
+  margin: 16px 0;
+}
+.hen-product svg {
+  width: 44px;
+}
+.farm-basket {
+  margin-top: 18px;
+  font-size: 14px;
+}
+.farm-basket > div {
+  display: flex;
+  gap: 7px;
+  margin-top: 7px;
+}
+.farm-basket svg {
+  width: 11%;
+  max-width: 35px;
+  overflow: visible;
+}
+.farm-basket ellipse {
+  stroke: #bdd2ae;
+}
+.flock-section > p {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.season-card {
+  border-radius: 30px;
+  padding: clamp(22px, 4vw, 62px);
+  grid-template-columns: 1fr 1fr;
+}
+.season-card h3 {
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.06;
+  margin-bottom: 16px;
+}
+.season-card .pricing {
+  margin: 14px 0;
+}
+.view-launch {
+  border: 1px solid currentColor;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.view-launch:hover {
+  background: #fff8de;
+}
+.detail-grid .view-launch {
+  display: block;
+  margin: 14px auto;
+}
+.viewer {
+  width: min(94vw, 780px);
+  padding: clamp(18px, 3vw, 32px);
+  background: var(--paper);
+}
+.viewer h2 {
+  font-size: clamp(26px, 4vw, 45px);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.viewer-stage {
+  height: clamp(240px, 49svh, 510px);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 48% 43%, #fff9db, #e6ecd5);
+  overflow: hidden;
+}
+.viewer-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.viewer-stage canvas:active {
+  cursor: grabbing;
+}
+.viewer p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.viewer .studio-pills {
+  justify-content: center;
+}
+.viewer .close {
+  position: sticky;
+  top: 0;
+  background: #fff7dd;
+}
+.delivery-date {
+  margin: 14px 0;
+}
+.calendar {
+  margin: 20px 0 32px;
+  padding: clamp(16px, 3vw, 40px);
+  border-radius: 24px;
+  background: #fff9e9;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.calendar h3 {
+  font-size: clamp(28px, 3.4vw, 46px);
+  margin: 10px 0;
+}
+.calendar p {
+  margin: 8px 0;
+}
+.calendar .packing-head button {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 12px 0;
+}
+.day-grid > * {
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.day-grid button:enabled,
+.next-dates button {
+  background: var(--ink);
+  color: white;
+  font-weight: 650;
+}
+.day-grid button.skipped {
+  background: #ffd77e;
+  color: var(--ink);
+  text-decoration: line-through;
+}
+.next-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.next-dates button {
+  padding: 8px 13px;
+  border-radius: 20px;
+}
+@keyframes peck {
+  45% {
+    transform: rotate(16deg) translateY(4px);
+  }
+}
+@keyframes flap {
+  45% {
+    transform: rotate(38deg);
+  }
+}
+@keyframes shower {
+  from {
+    transform: translate(-38px, -65px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .field-bird:hover .bird-wing,
+  .field-bird[aria-pressed="true"] .bird-wing {
+    animation: flap 0.5s 2;
+  }
+  .field-bird[aria-pressed="true"] .bird-body {
+    animation: peck 0.55s;
+  }
+  .grain i {
+    animation: shower 0.45s both;
+  }
+  .farm-basket svg g {
+    animation: egg-in 0.3s;
+  }
+}
+@media (max-width: 900px) {
+  .pasture,
+  .calendar {
+    grid-template-columns: 100%;
+  }
+  .field-art {
+    min-height: 0;
+    aspect-ratio: 1.62;
+  }
+  .hen-card p {
+    min-height: 0;
+    max-width: none;
+  }
+  .hen-card {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .hen-product,
+  .farm-basket {
+    margin: 0;
+  }
+  .season-card {
+    gap: 12px;
+  }
+}
+@media (max-width: 660px) {
+  .season-card,
+  .hen-card {
+    grid-template-columns: 100%;
+  }
+  .field-art {
+    aspect-ratio: 1.26;
+  }
+  .field-bird {
+    width: 19.5%;
+  }
+  .hen-card {
+    padding: 19px;
+    gap: 8px;
+  }
+  .hen-card h3 {
+    line-height: 1.14;
+    margin: 5px 0;
+  }
+  .hen-card p,
+  .calendar p {
+    font-size: 14px;
+  }
+  .flock-title {
+    margin-bottom: 14px;
+  }
+  .flock-title h2 {
+    margin-bottom: 4px;
+  }
+  .hen-product svg {
+    width: 31px;
+  }
+  .farm-basket {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .farm-basket > div {
+    width: 60%;
+  }
+  .season-card {
+    padding: 16px;
+  }
+  .season-card .carton-art {
+    max-height: 220px;
+  }
+  .customize .packing-head {
+    flex-wrap: wrap;
+  }
+  .view-launch {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  .calendar {
+    gap: 10px;
+  }
+  .day-grid {
+    gap: 2px;
+  }
+  .quiz-launch {
+    margin: 0;
+  }
+}

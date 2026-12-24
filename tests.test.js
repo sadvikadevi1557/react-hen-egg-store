@@ -293,7 +293,7 @@ test("Pearl & Meadow filters as mixed and totals all three sizes", () => {
 });
 
 test("every package has six repeating shells, a unique URL and a matching plan", () => {
-  assert.equal(new Set(catalog.map(p=>p.id)).size,57);
+  assert.equal(new Set(catalog.map(p=>p.id)).size,69);
   for (const item of catalog) {
     const kind = assortment.findIndex(p=>p.id===(item.baseId??item.id));
     const size = item.size??12;
