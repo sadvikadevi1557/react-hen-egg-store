@@ -45,7 +45,7 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 
 ## Planning and cooking
 
-- Planner.jsx separates calculator input, the editable plan and the saved plan. Recipes.jsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
+- components/planner keeps the calculator, the editable plan and the saved plan in separate components. RecipeFinder.jsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
 - planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Recipe suggestions count existing cart eggs unless you uncheck that option.
 - The calculator assumes the same purchases every week and does not carry over unused eggs. It accepts 1–12 people and 1–14 eggs per person per week. Monthly estimates average annual purchases over 12 months.
 - Sample discounts are 10% weekly, 8% every two weeks and 5% monthly. Savings are rounded in cents per delivery, using 52, 26 and 12 deliveries per year respectively. Changing frequency keeps the carton quantities per delivery fixed. The planner is independent of checkout and creates no actual recurring orders.
@@ -67,11 +67,33 @@ Tab through controls and use Enter or Space on buttons. Choose a shell color, ad
 
 ## Files
 
-- Story.jsx and Farm.jsx draw the scenes. The journey function in store.js maps scroll progress to illustration coordinates and stage transitions.
-- Egg.jsx contains the reusable original SVG egg and product portraits. All artwork and styling are local. There are no external fonts or image requests.
-- main.jsx assembles the app. Shop.jsx contains product routes and filters. BoxBuilder.jsx draws the tray and controls.
-- Cart.jsx provides the cart context, shared controls, drawer and validated checkout. commerce.js contains pure business logic. store.js holds the catalog, currency formatter and animation math.
-- style.css and shopping.css include the responsive layouts, focus states and motion preferences.
+```
+src/
+  main.jsx        starts the app and loads the styles
+  App.jsx         puts the sections on the page
+  components/
+    common/       shared parts: Modal, SizePicker, SectionHeading, Stepper, Carton, Egg and more
+    layout/       header, menu, footer and FAQ
+    story/        the animated egg story
+    shop/         product cards, filters, product details, quiz and seasons
+    builder/      the custom box builder
+    preview/      the 3D carton dialog
+    flock/        the farm game
+    planner/      calculator, subscription plan and delivery calendar
+    recipes/      recipe finder, cooking mode and breakfast week
+    cart/         cart dialog and checkout
+  context/        cart state, shared through useCart
+  hooks/          state logic, such as useLocalStorage, useProductFilters and useEggDrag
+  data/           products, the breakfast week, quiz, hens and story text
+  utils/          plain functions without React, such as prices, search and dates
+  styles/         CSS files, loaded in order by main.jsx
+tests/            logic tests and component tests
+```
+
+- Components show things, hooks hold state and utils calculate. The price, cart, search and date rules in utils can be tested without React.
+- Good files to read first: App.jsx, context/CartProvider.jsx, utils/cart.js, components/shop/Shop.jsx and hooks/useProductFilters.js.
+- utils/storyControls.js (scroll animation) and utils/cartonModel.js (3D carton) are the most advanced files. The app works without knowing their details.
+- All artwork and styling are local. There are no external fonts or image requests.
 
 ## Farm and delivery walkthrough
 
