@@ -30,27 +30,37 @@ import { getSceneLayout } from "../src/utils/storyLayout.js";
 
 test("egg descends past the rim of a stationary bowl and settles whole", () => {
   const before = getSceneLayout(0.39),
-    landed = getSceneLayout(0.51);
+    landed = getSceneLayout(0.5);
   assert.equal(before.bowl, 0);
   assert.ok(before.y < 220);
   assert.deepEqual(
     [landed.x, landed.y, landed.crack, landed.bowl],
     [340, 269, 0, 0],
   );
-  assert.equal(getSceneLayout(0.55).crack, 0);
 });
-test("egg cracks before the omelette appears and finishes centered in pan", () => {
-  assert.equal(getSceneLayout(0.75).crack, 1);
-  assert.equal(getSceneLayout(0.75).reveal, 0);
+test("egg cracks over the pan, cooks and is served in that order", () => {
+  for (let i = 500; i <= 1000; i++) {
+    const { bowl, pan, isCracked, crack, drop, spread, cook, serve } =
+      getSceneLayout(i / 1000);
+    if (isCracked) assert.ok(bowl === -620 && pan < 10, "pan is in view");
+    if (crack > 0) assert.ok(isCracked);
+    if (drop > 0) assert.ok(crack > 0);
+    if (cook > 0) assert.ok(drop === 181 && spread > 0);
+    if (serve > 0) assert.equal(cook, 1);
+  }
   const end = getSceneLayout(1);
-  assert.deepEqual([end.pan, end.x, end.y, end.reveal], [0, 340, 308, 1]);
+  assert.deepEqual([end.x, end.y + end.drop], [340, 301]);
+  assert.deepEqual([end.shell, end.serve], [0, 1]);
+  assert.ok(Math.abs(end.pan) < 0.001);
 });
 test("camera and egg motion are continuous across stage boundaries", () => {
   let previous = getSceneLayout(0);
   for (let i = 1; i <= 1000; i++) {
     const frame = getSceneLayout(i / 1000);
     for (const key of ["farm", "bowl", "pan", "x", "y", "spin"]) {
-      assert.ok(Math.abs(frame[key] - previous[key]) < 5, key);
+      // The second half plays at half the speed, so it may move twice as far.
+      const limit = i <= 500 ? 5 : 10;
+      assert.ok(Math.abs(frame[key] - previous[key]) < limit, key);
     }
     previous = frame;
   }
@@ -59,14 +69,13 @@ test("camera and egg motion are continuous across stage boundaries", () => {
 function simulate(initial = 0) {
   let now = 0,
     pending,
-    saved = initial,
-    progress = initial / 2;
+    progress = initial / 2,
+    isEggLaid = false;
   const listeners = {};
   const win = {
     scrollY: 0,
     performance: { now: () => now },
     document: { querySelector: () => null },
-    localStorage: { setItem: (_, n) => (saved = Number(n)) },
     requestAnimationFrame(fn) {
       pending = fn;
       return 1;
@@ -85,15 +94,21 @@ function simulate(initial = 0) {
     },
   };
   const el = {
-    offsetHeight: 1000 + (2 - initial) * 400,
+    offsetHeight: 1800,
     firstElementChild: { offsetHeight: 1000 },
     contains: () => true,
   };
-  const stop = playStory(el, initial, (p) => (progress = p), win);
+  const stop = playStory(
+    el,
+    initial,
+    (p, laid) => ([progress, isEggLaid] = [p, laid]),
+    win,
+  );
   return {
     win,
     stop,
-    state: () => [progress, saved, win.scrollY],
+    state: () => [progress, win.scrollY],
+    isEggLaid: () => isEggLaid,
     tick(ms) {
       now += ms;
       pending?.(now);
@@ -125,41 +140,76 @@ test("one wheel burst lands at the bowl, a new gesture finishes, then manual scr
     s.tick(100);
     s.fire("wheel");
   }
-  assert.deepEqual(s.state(), [0.5, 1, 400]);
+  assert.deepEqual(s.state(), [0.5, 400]);
   s.tick(300);
   s.fire("wheel");
-  s.tick(2300);
-  assert.deepEqual(s.state(), [1, 2, 800]);
+  s.tick(4400);
+  assert.deepEqual(s.state(), [1, 800]);
   assert.equal(s.fire("wheel"), false);
-  s.win.scrollY = 120;
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [1, 2, 120]);
-  s.win.scrollY = 0;
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [0, 0, 0]);
-  s.fire("wheel");
-  s.tick(2400);
-  assert.equal(s.state()[0], 0);
-  s.tick(2500);
-  assert.deepEqual(s.state(), [0.5, 1, 400]);
-  s.fire("wheel");
-  s.tick(2300);
-  assert.deepEqual(s.state(), [1, 2, 800]);
   s.stop();
 });
 
-test("a swipe cannot advance twice, and a refresh at the bowl resumes with the pan", () => {
+test("scrolling up goes back one scene per gesture and keeps the laid egg", () => {
+  const s = simulate(2);
+  s.win.scrollY = 800;
+  s.fire("scroll");
+  assert.ok(s.fire("wheel", { deltaY: -1 }));
+  for (let i = 0; i < 16; i++) {
+    s.tick(100);
+    s.fire("wheel", { deltaY: -1 });
+  }
+  assert.deepEqual(s.state(), [0.5, 400]);
+  s.tick(300);
+  s.fire("wheel", { deltaY: -1 });
+  s.tick(1500);
+  assert.deepEqual(s.state(), [0, 0]);
+  assert.equal(s.isEggLaid(), true);
+  s.tick(300);
+  assert.equal(s.fire("wheel", { deltaY: -1 }), false);
+  // The egg is already there, so the next gesture starts at once.
+  s.fire("wheel");
+  s.tick(2250);
+  assert.deepEqual(s.state(), [0.5, 400]);
+});
+
+test("the opposite gesture turns the egg around halfway", () => {
   const s = simulate();
-  s.fire("touchstart", { touches: [{ clientY: 400 }] });
-  s.fire("touchmove", { touches: [{ clientY: 390 }] });
+  s.tick(2500);
+  s.fire("wheel");
+  s.tick(1125);
+  assert.equal(s.state()[0], 0.25);
+  s.fire("keydown", { key: "ArrowUp" });
+  s.tick(750);
+  assert.deepEqual(s.state(), [0, 0]);
+});
+
+test("a gesture taken back during the opening leaves the egg in the nest", () => {
+  const s = simulate();
+  s.fire("wheel");
+  s.fire("wheel", { deltaY: -1 });
+  s.tick(5000);
+  assert.deepEqual(s.state(), [0, 0]);
+  s.fire("wheel");
+  s.tick(2250);
+  assert.deepEqual(s.state(), [0.5, 400]);
+});
+
+test("one swipe moves one scene in either direction", () => {
+  const s = simulate();
+  const swipe = (from, ...to) => {
+    s.fire("touchstart", { touches: [{ clientY: from }] });
+    return to.map((clientY) => s.fire("touchmove", { touches: [{ clientY }] }));
+  };
+  swipe(400, 390);
   s.tick(4900);
   s.fire("touchmove", { touches: [{ clientY: 320 }] });
   s.tick(2000);
-  assert.deepEqual(s.state(), [0.5, 1, 400]);
-  const resumed = simulate(s.state()[1]);
-  resumed.fire("keydown", { key: "PageDown" });
-  resumed.tick(2300);
-  assert.deepEqual(resumed.state(), [1, 2, 400]);
+  assert.deepEqual(s.state(), [0.5, 400]);
+  assert.deepEqual(swipe(300, 310, 380), [true, true]);
+  s.tick(1500);
+  assert.deepEqual(s.state(), [0, 0]);
+  // Pulling down at the nest stays with the browser.
+  assert.deepEqual(swipe(300, 320), [false]);
 });
 
 test("mouse drag advances once and storefront scrolling stays manual", () => {
@@ -167,39 +217,31 @@ test("mouse drag advances once and storefront scrolling stays manual", () => {
   s.fire("pointerdown", { pointerType: "mouse", button: 0, clientY: 70 });
   s.fire("pointermove", { buttons: 1, clientY: 78 });
   s.tick(4900);
-  assert.deepEqual(s.state(), [0.5, 1, 400]);
+  assert.deepEqual(s.state(), [0.5, 400]);
   s.win.scrollY = 1100;
   s.fire("scroll");
   assert.equal(s.fire("wheel"), false);
+  assert.equal(s.fire("wheel", { deltaY: -1 }), false);
   s.tick(2000);
-  assert.deepEqual(s.state(), [0.5, 1, 1100]);
+  assert.deepEqual(s.state(), [0.5, 1100]);
 });
 
-test("a restored omelette stays until an actual return to the top", () => {
-  const s = simulate(2);
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [1, 2, 0]);
-  assert.equal(s.fire("wheel"), false);
-  s.win.scrollY = 600;
-  s.fire("scroll");
-  s.win.scrollY = 1;
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [1, 2, 1]);
-  s.win.scrollY = 0;
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [0, 0, 0]);
-});
-test("a later gesture takes 2.25 seconds without a second opening delay", () => {
-  const s = simulate();
-  s.tick(3000);
-  s.fire("wheel");
-  s.tick(1800);
-  assert.ok(s.state()[0] > 0 && s.state()[0] < 0.5);
-  s.tick(450);
-  assert.deepEqual(s.state(), [0.5, 1, 400]);
-  s.win.scrollY = 0;
-  s.fire("scroll");
-  assert.deepEqual(s.state(), [0.5, 1, 0]);
+test("reaching the very top starts again with the hen", () => {
+  for (const step of [1, 2]) {
+    const s = simulate(step);
+    s.win.scrollY = 600;
+    s.fire("scroll");
+    s.win.scrollY = 1;
+    s.fire("scroll");
+    s.win.scrollY = 0;
+    s.fire("scroll");
+    assert.deepEqual(s.state(), [0, 0]);
+    assert.equal(s.isEggLaid(), false);
+    // The hen lays a new egg first.
+    s.fire("wheel");
+    s.tick(2400);
+    assert.equal(s.state()[0], 0);
+  }
 });
 
 test("box capacity and rounding per carton", () => {

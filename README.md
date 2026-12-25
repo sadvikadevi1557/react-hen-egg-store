@@ -59,9 +59,9 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 
 ## Story and controls
 
-A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture cracks it over the pan and turns it into an omelette. Scrolling beyond the omelette is manual. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. Each automatic transition takes 2.25 seconds. The omelette stays visible on the way back up. Reaching the very top after completion restarts the hen scene and enables both gestures again.
+A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture lifts it out of the bowl, cracks it on the edge of the pan, and lets it spread, cook and fold into an omelette. Scrolling beyond the omelette is manual. A small upward scroll, swipe down, Arrow Up or Page Up goes back one stage, also halfway through a transition. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. The transition to the bowl takes 2.25 seconds, the one to the pan 4.4 seconds and each step back 1.5 seconds. Reaching the very top always restarts the hen scene.
 
-The destination is saved in localStorage under yolkfolk.story.step.v1 so a refresh or later visit on the same origin resumes there. With browser storage blocked, progress lasts only for the current page. Use Nest or Replay to restart the story. Reduced motion uses the Nest, Bowl and Pan controls to switch scenes without animation. Shop eggs and the keyboard skip link bypass the story.
+Every refresh and every visit starts with the hen. Use Nest or Replay to restart the story. Reduced motion uses the Nest, Bowl and Pan controls to switch scenes without animation. Shop eggs and the keyboard skip link bypass the story.
 
 Tab through controls and use Enter or Space on buttons. Choose a shell color, add a dozen, then use minus or plus to change quantities. Zero removes a product. The demo cart uses a native modal dialog. Escape closes it. Use Edit demo cart to return from review.
 
@@ -107,4 +107,4 @@ Deploy the Vite build output in dist. All shopping features run in the browser. 
 
 ## Browser checks after setup
 
-Check narrow portrait, short landscape and desktop sizes. Check both stops, refresh to verify progress is retained, then return to the top after the omelette and verify the hen lays a fresh egg. Enable reduced motion and verify the three scenes are readable without scrolling effects. Try keyboard-only shopping, removing a line, closing the dialog with Escape and completing a demo checkout.
+Check narrow portrait, short landscape and desktop sizes. Check both stops, scroll back up from the omelette to the bowl and the nest, then refresh at the omelette and verify the story starts with the hen. Enable reduced motion and verify the three scenes are readable without scrolling effects. Try keyboard-only shopping, removing a line, closing the dialog with Escape and completing a demo checkout.

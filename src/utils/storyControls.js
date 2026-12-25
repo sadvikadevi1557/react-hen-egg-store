@@ -1,42 +1,26 @@
-// Moves the egg story forward with the wheel, touch, mouse or keyboard.
+// Moves the egg story with the wheel, touch, mouse or keyboard.
 //
 // The rules:
 // - The story has three steps: 0 nest, 1 bowl and 2 pan.
-// - One gesture plays one full step. More gestures are ignored while it plays.
+// - One gesture plays one full step, forward or back. The same gesture again is
+//   ignored while it plays. The opposite gesture turns the egg around.
 // - After the last step the page scrolls normally again.
-// - Scrolling up never rewinds the story. Only reaching the very top after the
-//   last step starts it again.
+// - Reaching the very top always starts the story again.
 
-const STORAGE_KEY = "yolkfolk.story.step.v1";
-const LAST_STEP = 2;
-const STEP_MS = 2250;
+export const LAST_STEP = 2;
+const FORWARD_MS = [2250, 4400]; // to the bowl, to the pan
+const BACK_MS = 1500;
 const WHEEL_PAUSE_MS = 180; // A longer pause means a new wheel gesture.
 const MIN_DRAG = 6;
 const MIN_SWIPE = 5;
 
 export const OPENING_MS = 2500; // Time for the hen to lay the egg.
 
-export function loadStep() {
-  try {
-    const step = Number(localStorage.getItem(STORAGE_KEY));
-    return step === 1 || step === 2 ? step : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export function saveStep(step, storage = () => localStorage) {
-  try {
-    storage().setItem(STORAGE_KEY, String(step));
-  } catch {
-    /* The step is only remembered for this visit. */
-  }
-}
-
 // `section` is the tall story section and its first child stays in view while
-// scrolling. `onProgress` gets a number from 0 to 1. Pass a ref as
-// `controlsRef` to get { advance, stop }. Tests replace `win` with a fake
-// window. Returns a function that removes all listeners.
+// scrolling. `onProgress` gets a number from 0 to 1, and true when the egg came
+// back to the nest and the hen should not lay a new one. Pass a ref as
+// `controlsRef` to get { goTo, stop }. Tests replace `win` with a fake window.
+// Returns a function that removes all listeners.
 export function playStory(
   section,
   firstStep,
@@ -44,10 +28,13 @@ export function playStory(
   win = window,
   controlsRef,
 ) {
-  let step = firstStep;
+  let step = firstStep; // While playing, this is the step it plays towards.
+  let progress = step / LAST_STEP;
+  let direction = 1; // 1 forward, -1 back
   let frameId = 0; // 0 means that nothing is playing.
   let lastScrollY = win.scrollY;
   let lastWheelTime = -Infinity;
+  let lastWheelDirection = 0;
   let dragStartY = null;
   let touchStartY = null;
   let isSwipeUsed = false;
@@ -59,42 +46,66 @@ export function playStory(
   const getStoryHeight = () =>
     Math.max(0, section.offsetHeight - section.firstElementChild.offsetHeight);
   // Where the page should be scrolled to when `step` is done.
-  const getStepPosition = () =>
-    (getStoryHeight() * (step - firstStep)) / (LAST_STEP - firstStep);
+  const getStepPosition = () => (getStoryHeight() * step) / LAST_STEP;
+  const isDialogOpen = () => win.document.querySelector("dialog[open]");
   const isStoryActive = () =>
-    win.scrollY <= getStoryHeight() + 1 &&
-    !win.document.querySelector("dialog[open]");
-  const isFinished = () => step === LAST_STEP && !frameId;
+    win.scrollY <= getStoryHeight() + 1 && !isDialogOpen();
 
-  const save = () => saveStep(step, () => win.localStorage);
+  function showProgress(nextProgress, isEggLaid = false) {
+    progress = nextProgress;
+    onProgress(progress, isEggLaid);
+  }
 
   function finishStep() {
     win.cancelAnimationFrame(frameId);
     frameId = 0;
-    onProgress(step / LAST_STEP);
+    showProgress(step / LAST_STEP, direction < 0);
     lastScrollY = win.scrollY;
   }
 
-  function restart() {
+  // Shows a step without playing the way to it.
+  function jumpTo(nextStep) {
     win.cancelAnimationFrame(frameId);
     frameId = 0;
-    step = firstStep = 0;
-    readyTime = now() + OPENING_MS;
+    step = nextStep;
+    direction = 1;
+    readyTime = step === 0 ? now() + OPENING_MS : 0;
     lastWheelTime = -Infinity;
     dragStartY = touchStartY = null;
-    save();
-    onProgress(0);
+    showProgress(step / LAST_STEP);
   }
 
-  function advance() {
-    if (frameId || step >= LAST_STEP || !isStoryActive()) return;
+  // Can a gesture in this direction still move the story?
+  function canMove(nextDirection) {
+    if (!isStoryActive()) return false;
+    if (frameId && nextDirection === direction) return false;
+    const nextStep = step + nextDirection;
+    return nextStep >= 0 && nextStep <= LAST_STEP;
+  }
+
+  function move(nextDirection) {
+    if (!canMove(nextDirection)) return;
+    win.cancelAnimationFrame(frameId);
+    direction = nextDirection;
+    step += direction;
+
     // An early gesture waits until the egg is in the nest.
     const startTime = Math.max(now(), readyTime);
     const fromY = win.scrollY;
-    step++;
-    const toY = Math.max(fromY, getStepPosition());
-    // Saved now, so a refresh during the animation continues at its end.
-    save();
+    const toY =
+      direction > 0
+        ? Math.max(fromY, getStepPosition())
+        : Math.min(fromY, getStepPosition());
+    const fromProgress = progress;
+    const distance = step / LAST_STEP - fromProgress;
+    const stepMs = direction > 0 ? FORWARD_MS[step - 1] : BACK_MS;
+    // After turning around, only a part of the step is left.
+    const duration = stepMs * Math.abs(distance) * LAST_STEP;
+    // Turned around before the egg left the nest. The hen is still laying it.
+    if (distance === 0) {
+      frameId = 0;
+      return;
+    }
 
     function animate(time) {
       if (!isStoryActive()) return finishStep();
@@ -102,30 +113,36 @@ export function playStory(
         frameId = win.requestAnimationFrame(animate);
         return;
       }
-      const t = Math.min(1, Math.max(0, (time - startTime) / STEP_MS));
+      const t = Math.min(1, (time - startTime) / duration);
       const eased = t * t * (3 - 2 * t);
       win.scrollTo(0, fromY + (toY - fromY) * eased);
       lastScrollY = win.scrollY;
-      onProgress((step - 1 + t) / LAST_STEP);
-      if (t < 1) frameId = win.requestAnimationFrame(animate);
-      else finishStep();
+      if (t === 1) return finishStep();
+      showProgress(fromProgress + distance * t);
+      frameId = win.requestAnimationFrame(animate);
     }
     frameId = win.requestAnimationFrame(animate);
   }
 
   function handleWheel(e) {
-    const isDown = e.deltaY > 0;
-    if (e.deltaY < 0 && frameId) finishStep();
-    const isSideways = Math.abs(e.deltaX) > e.deltaY;
-    if (e.ctrlKey || !isDown || isSideways || !isStoryActive()) return;
+    const isSideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    if (e.ctrlKey || !e.deltaY || isSideways) return;
 
     // One wheel gesture sends many events. Only the first one counts.
     const time = now();
-    const isSameGesture = time - lastWheelTime < WHEEL_PAUSE_MS;
+    const wheelDirection = Math.sign(e.deltaY);
+    const isSameGesture =
+      wheelDirection === lastWheelDirection &&
+      time - lastWheelTime < WHEEL_PAUSE_MS;
     lastWheelTime = time;
-    if (isFinished() && !isSameGesture) return;
+    lastWheelDirection = wheelDirection;
+
+    if (!isStoryActive()) return;
+    // At either end of the story, the page scrolls normally.
+    const isPlaying = frameId !== 0;
+    if (!isPlaying && !isSameGesture && !canMove(wheelDirection)) return;
     e.preventDefault();
-    if (!isSameGesture) advance();
+    if (!isSameGesture) move(wheelDirection);
   }
 
   function handlePointerDown(e) {
@@ -142,7 +159,7 @@ export function playStory(
     if (dragStartY === null || !isLeftButtonDown) return;
     if (e.clientY - dragStartY >= MIN_DRAG) {
       dragStartY = null;
-      advance();
+      move(1);
     }
   }
 
@@ -155,66 +172,52 @@ export function playStory(
     if (touchStartY === null || e.touches.length !== 1 || !isStoryActive())
       return;
     if (isSwipeUsed) return e.preventDefault();
-    if (isFinished()) return;
     const distance = touchStartY - e.touches[0].clientY;
-    if (distance < -MIN_SWIPE && frameId) finishStep();
-    if (distance <= 0) return;
+    const swipeDirection = Math.sign(distance);
+    if (!distance || (!frameId && !canMove(swipeDirection))) return;
     e.preventDefault();
-    if (distance >= MIN_SWIPE) {
+    if (Math.abs(distance) >= MIN_SWIPE) {
       isSwipeUsed = true;
-      advance();
+      move(swipeDirection);
     }
   }
 
   function handleKeyDown(e) {
-    if (frameId && ["Home", "ArrowUp", "PageUp"].includes(e.key)) finishStep();
+    if (frameId && e.key === "Home") finishStep();
     const hasModifier = e.ctrlKey || e.altKey || e.metaKey || e.shiftKey;
     const isControl = e.target.closest(
       "button,summary,input,textarea,select,[contenteditable]",
     );
     const isForwardKey = ["ArrowDown", "PageDown", " "].includes(e.key);
-    if (
-      hasModifier ||
-      isControl ||
-      !isForwardKey ||
-      e.defaultPrevented ||
-      !isStoryActive() ||
-      isFinished()
-    )
-      return;
+    const isBackKey = ["ArrowUp", "PageUp"].includes(e.key);
+    if (hasModifier || isControl || e.defaultPrevented) return;
+    if (!isForwardKey && !isBackKey) return;
+    const keyDirection = isForwardKey ? 1 : -1;
+    const isPlaying = frameId !== 0 && isStoryActive();
+    if (!isPlaying && !canMove(keyDirection)) return;
     e.preventDefault();
-    if (!e.repeat) advance();
+    if (!e.repeat) move(keyDirection);
   }
 
   // Dragging the scrollbar and some assistive tools only send scroll events.
   function handleScroll() {
     const y = win.scrollY;
-    const previousY = lastScrollY;
+    const scrolled = y - lastScrollY;
     lastScrollY = y;
-    if (step === LAST_STEP && y <= 0 && previousY > 0) return restart();
     if (frameId) {
-      if (!isStoryActive() || y < previousY - 1) finishStep();
+      const isAgainstStory = scrolled * direction < -1;
+      if (!isStoryActive() || isAgainstStory) finishStep();
       return;
     }
-    const isDown = y > previousY;
-    if (
-      isDown &&
-      step < LAST_STEP &&
-      isStoryActive() &&
-      y > getStepPosition() + 1
-    )
-      advance();
+    if (step > 0 && y <= 0 && scrolled < 0 && !isDialogOpen()) return jumpTo(0);
+    if (scrolled > 0 && y > getStepPosition() + 1) move(1);
   }
 
   // Keep the current step in place when the window changes size.
   let lastStoryHeight = getStoryHeight();
   function handleResize() {
     const storyHeight = getStoryHeight();
-    if (
-      win.scrollY <= lastStoryHeight + 1 &&
-      storyHeight !== lastStoryHeight &&
-      firstStep < LAST_STEP
-    ) {
+    if (win.scrollY <= lastStoryHeight + 1 && storyHeight !== lastStoryHeight) {
       if (frameId) finishStep();
       win.scrollTo(0, getStepPosition());
       lastScrollY = win.scrollY;
@@ -224,12 +227,15 @@ export function playStory(
 
   if (controlsRef)
     controlsRef.current = {
-      // Returns false when the story is not on screen.
-      advance() {
-        if (!isStoryActive()) return false;
-        readyTime = 0;
-        advance();
-        return true;
+      goTo(nextStep) {
+        // Play the way to the next step, but jump to any other one.
+        if (!frameId && nextStep === step + 1 && canMove(1)) {
+          readyTime = 0;
+          return move(1);
+        }
+        jumpTo(nextStep);
+        win.scrollTo(0, getStepPosition());
+        lastScrollY = win.scrollY;
       },
       stop() {
         if (frameId) finishStep();

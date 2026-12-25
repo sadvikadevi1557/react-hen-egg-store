@@ -1,9 +1,13 @@
 import React from "react";
 import Breakfast from "./Breakfast";
+import FryingEgg from "./FryingEgg";
 import Omelette from "./Omelette";
 
-// `reveal` goes from 0 to 1 as the dish appears.
-export default function Pan({ reveal, dish }) {
+// `spread`, `cook` and `serve` go from 0 to 1, one after the other.
+export default function Pan({ spread, cook, serve, dish }) {
+  const isOmelette = dish === "omelette";
+  // The omelette folds first, and then its finished drawing takes over.
+  const omeletteReveal = Math.min(1, Math.max(0, serve * 2.5 - 1.4));
   return (
     <g>
       <circle cx="340" cy="301" r="234" fill="#ffde83" />
@@ -29,7 +33,7 @@ export default function Pan({ reveal, dish }) {
         opacity=".55"
         strokeLinecap="round"
       />
-      <g transform="translate(340 301)" opacity={reveal}>
+      <g transform="translate(340 301)" opacity={spread}>
         {Array.from({ length: 22 }, (_, n) => (
           <g
             key={n}
@@ -47,14 +51,30 @@ export default function Pan({ reveal, dish }) {
           </g>
         ))}
       </g>
-      {dish === "omelette" ? (
-        <Omelette reveal={reveal} />
-      ) : (
-        <g key={dish} transform={"translate(340 301) scale(" + reveal + ")"}>
-          <Breakfast dish={dish} />
-        </g>
-      )}
-      {reveal > 0.93 && (
+      <g transform="translate(340 301)">
+        {spread > 0 && serve < 1 && (
+          <g opacity={isOmelette ? 1 : Math.min(1, 2 - 2 * serve)}>
+            <FryingEgg
+              spread={spread}
+              cook={cook}
+              fold={Math.min(1, serve * 1.5)}
+              isOmelette={isOmelette}
+            />
+          </g>
+        )}
+        {isOmelette ? (
+          <Omelette reveal={omeletteReveal} />
+        ) : (
+          <g
+            key={dish}
+            opacity={Math.min(1, 2 * serve)}
+            transform={`scale(${0.85 + 0.15 * serve})`}
+          >
+            <Breakfast dish={dish} />
+          </g>
+        )}
+      </g>
+      {serve > 0.8 && (
         <g fill="none" stroke="#fff8d9" strokeLinecap="round" strokeWidth="8">
           {[0, 1, 2].map((n) => (
             <path

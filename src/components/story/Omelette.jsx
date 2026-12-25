@@ -1,12 +1,13 @@
 import React from "react";
 
+// The folded omelette. `reveal` goes from 0 to 1 as it appears.
 export default function Omelette({ reveal }) {
   return (
     <g
       className={reveal > 0.85 ? "cooked" : ""}
-      transform={`translate(340 301) scale(${reveal}) rotate(-21)`}
+      opacity={reveal}
+      transform="rotate(-21)"
     >
-      <ellipse className="folding" rx="149" ry="122" fill="#ffcf57" />
       <path
         d="M-150 -8C-144 -184 135 -201 157 -11Q150 53 110 28Q33 65 -32 35Q-142 58 -150 -8"
         fill="#da781e"
