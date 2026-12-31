@@ -1,6 +1,6 @@
 # Yolkfolk
 
-A React storefront for hen eggs only. Prices are sample USD amounts per carton. Twenty-three blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. Checkout is a local simulation without payment processing or order submission.
+A React and TypeScript storefront for hen eggs only. Prices are sample USD amounts per carton. Twenty-three blends and varieties come in sizes of 6, 12 and 24. Cart IDs, quantities and custom mixes persist in localStorage under yolkfolk.cart.v1 when available. Finishing demo checkout clears the cart. Checkout is a local simulation without payment processing or order submission.
 
 [Live demo](https://yolkfolk.vercel.app/) · [GitHub](https://github.com/sadvikadevi1557/react-hen-egg-store)
 
@@ -13,7 +13,8 @@ Use Node.js 24 and npm. This project was tested on Node 24. Run `npm ci` on a fr
 - `npm run dev` starts Vite. Open the local URL it prints.
 - `npm test` runs the Node logic tests and Vitest component suite.
 - `npm run test:ui` runs only the React Testing Library suite in jsdom.
-- `npm run build` builds the production frontend. Use `npm run preview` to preview it locally.
+- `npm run typecheck` checks the types with TypeScript in strict mode.
+- `npm run build` checks the types and builds the production frontend. Use `npm run preview` to preview it locally.
 
 ## Carton studio, quiz and cooking
 
@@ -45,8 +46,8 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 
 ## Planning and cooking
 
-- components/planner keeps the calculator, the editable plan and the saved plan in separate components. RecipeFinder.jsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
-- planning.js shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Recipe suggestions count existing cart eggs unless you uncheck that option.
+- components/planner keeps the calculator, the editable plan and the saved plan in separate components. RecipeFinder.tsx filters six illustrated recipes by total time and difficulty and scales ingredients for 1–8 servings. kitchen.css supplies responsive layouts.
+- planning.ts shares carton selection between the calculator and recipes. It rounds demand up to the next six eggs and fills 24, 12 and 6 in descending order. Each capacity divides the next, so this gives the fewest cartons for that total. Recipe suggestions count existing cart eggs unless you uncheck that option.
 - The calculator assumes the same purchases every week and does not carry over unused eggs. It accepts 1–12 people and 1–14 eggs per person per week. Monthly estimates average annual purchases over 12 months.
 - Sample discounts are 10% weekly, 8% every two weeks and 5% monthly. Savings are rounded in cents per delivery, using 52, 26 and 12 deliveries per year respectively. Changing frequency keeps the carton quantities per delivery fixed. The planner is independent of checkout and creates no actual recurring orders.
 
@@ -69,8 +70,9 @@ Tab through controls and use Enter or Space on buttons. Choose a shell color, ad
 
 ```
 src/
-  main.jsx        starts the app and loads the styles
-  App.jsx         puts the sections on the page
+  main.tsx        starts the app and loads the styles
+  App.tsx         puts the sections on the page
+  types.ts        the types that several parts share, such as Product and CartItem
   components/
     common/       shared parts: Modal, SizePicker, SectionHeading, Stepper, Carton, Egg and more
     layout/       header, menu, footer and FAQ
@@ -86,13 +88,16 @@ src/
   hooks/          state logic, such as useLocalStorage, useProductFilters and useEggDrag
   data/           products, the breakfast week, quiz, hens and story text
   utils/          plain functions without React, such as prices, search and dates
-  styles/         CSS files, loaded in order by main.jsx
+  styles/         CSS files, loaded in order by main.tsx
 tests/            logic tests and component tests
 ```
 
 - Components show things, hooks hold state and utils calculate. The price, cart, search and date rules in utils can be tested without React.
-- Good files to read first: App.jsx, context/CartProvider.jsx, utils/cart.js, components/shop/Shop.jsx and hooks/useProductFilters.js.
-- utils/storyControls.js (scroll animation) and utils/cartonModel.js (3D carton) are the most advanced files. The app works without knowing their details.
+- Good files to read first: types.ts, App.tsx, context/CartProvider.tsx, utils/cart.ts, components/shop/Shop.tsx and hooks/useProductFilters.ts.
+- utils/storyControls.ts (scroll animation) and utils/cartonModel.ts (3D carton) are the most advanced files. The app works without knowing their details.
+- Vite removes the types when it builds the app, and Node does the same when it runs the logic tests. That is why the files Node loads import each other with a .ts ending.
+- Component props are declared in an interface above each component. Actions such as CartAction are a union, so TypeScript knows which fields each action has.
+- Data from localStorage and recipes.json starts as unknown. It is checked first, for example by isRecipe or parsePlan, and only then gets its real type.
 - All artwork and styling are local. There are no external fonts or image requests.
 
 ## Farm and delivery walkthrough

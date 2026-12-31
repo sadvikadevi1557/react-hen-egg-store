@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "tsc",
+    "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/logic.test.js tests/dates.test.js && vitest run tests/components.test.jsx",
-    "test:ui": "vitest run tests/components.test.jsx"
+    "test": "node --test tests/logic.test.ts tests/dates.test.ts && vitest run tests/components.test.tsx",
+    "test:ui": "vitest run tests/components.test.tsx"
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -18,7 +19,12 @@
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
     "jsdom": "^27.4.0",
+    "typescript": "^7.1.2",
     "vite": "^7.0.0",
     "vitest": "^4.1.12"
   }
