@@ -6,6 +6,7 @@ import {
 } from "../../data/cartonDesign";
 import type { CartonDesign, DesignOptions } from "../../types";
 import Lid from "../common/Lid";
+import PillPicker from "../common/PillPicker";
 import PreviewButton from "../preview/PreviewButton";
 
 interface CartonCustomizerProps {
@@ -57,17 +58,11 @@ export default function CartonCustomizer({
           onChange={(e) => onChange({ message: e.target.value })}
         />
       </label>
-      <div className="studio-pills">
-        {stickers.map(({ name }, index) => (
-          <button
-            key={name}
-            aria-pressed={design.sticker === index}
-            onClick={() => onChange({ sticker: index })}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <PillPicker
+        options={stickers}
+        selected={design.sticker}
+        onSelect={(sticker) => onChange({ sticker })}
+      />
       {showLid && <Lid design={design} />}
     </div>
   );

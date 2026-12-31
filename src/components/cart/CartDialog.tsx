@@ -6,6 +6,7 @@ import { money } from "../../utils/format";
 import Modal, { CloseButton } from "../common/Modal";
 import Toast from "../common/Toast";
 import CartLine from "./CartLine";
+import CartStatus from "./CartStatus";
 import CheckoutForm from "./CheckoutForm";
 
 type StepId = "cart" | "details" | "review" | "done";
@@ -58,7 +59,7 @@ function OrderReview({ details, onFinish, onEdit }: OrderReviewProps) {
 }
 
 export default function CartDialog({ onClose }: { onClose: () => void }) {
-  const { lines, count, cents, eggs, status, dispatch } = useCart();
+  const { lines, count, cents, eggs, dispatch } = useCart();
   const [step, setStep] = useState<StepId>("cart");
   const [removedLine, setRemovedLine] = useState<Line | null>(null);
   const [details, setDetails] = useState(emptyDetails);
@@ -161,9 +162,7 @@ export default function CartDialog({ onClose }: { onClose: () => void }) {
         <button className="back" onClick={onClose}>
           Continue shopping
         </button>
-        <span className="sr" role="status">
-          {status}
-        </span>
+        <CartStatus />
       </div>
     </Modal>
   );

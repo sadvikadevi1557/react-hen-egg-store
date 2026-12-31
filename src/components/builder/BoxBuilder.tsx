@@ -13,9 +13,8 @@ import type {
   Tray,
   Unchecked,
 } from "../../types";
-import { boxSummary } from "../../utils/box";
+import { boxSummary, countShells } from "../../utils/box";
 import {
-  countShells,
   createDesignItem,
   emptyTray,
   fillFromPreset,
@@ -84,11 +83,9 @@ export default function BoxBuilder({ mixRequest }: BoxBuilderProps) {
   // The story section can send a mix.
   useEffect(() => {
     if (!mixRequest) return;
-    updateTray(
+    startNewCarton(
       mixRequest.flatMap((count, kind) => Array<ShellKind>(count).fill(kind)),
     );
-    setEditingIndex(NEW_CARTON);
-    setOptions(blankDesign);
   }, [mixRequest]);
 
   // A full tray closes itself, unless the user is only moving eggs around.
@@ -98,8 +95,8 @@ export default function BoxBuilder({ mixRequest }: BoxBuilderProps) {
     setMovingSpot(null);
     setFeedback("");
   }
-  function startOver() {
-    updateTray(emptyTray(size));
+  function startNewCarton(nextTray: Tray) {
+    updateTray(nextTray);
     setOptions(blankDesign);
     setEditingIndex(NEW_CARTON);
   }
@@ -209,7 +206,10 @@ export default function BoxBuilder({ mixRequest }: BoxBuilderProps) {
               <strong>
                 {filled} of {size} filled
               </strong>
-              <button className="text-link" onClick={startOver}>
+              <button
+                className="text-link"
+                onClick={() => startNewCarton(emptyTray(size))}
+              >
                 Start over
               </button>
             </div>

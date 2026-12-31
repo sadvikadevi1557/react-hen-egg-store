@@ -14,7 +14,7 @@ import ServingsStepper from "./ServingsStepper";
 
 // Works out the cartons a recipe needs and adds them to the cart.
 function RecipeShopping({ eggsNeeded }: { eggsNeeded: number }) {
-  const { eggs: eggsInCart, addCartons, openCart } = useCart();
+  const { eggs: eggsInCart, addCartons } = useCart();
   const [kind, setKind] = useState(0);
   const [useCartEggs, setUseCartEggs] = useState(true);
   const missing = Math.max(0, eggsNeeded - (useCartEggs ? eggsInCart : 0));
@@ -54,10 +54,7 @@ function RecipeShopping({ eggsNeeded }: { eggsNeeded: number }) {
       <p role="status">{getSummary()}</p>
       <button
         className="primary"
-        onClick={() => {
-          addCartons(cartons, kind);
-          openCart();
-        }}
+        onClick={() => addCartons(cartons, kind)}
       >
         {missing
           ? "Add " + quote.eggs + " eggs to cart · " + money(quote.subtotal)

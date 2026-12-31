@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { shells } from "../../data/products";
 import {
   COLOR_QUESTION,
@@ -14,6 +13,7 @@ import { recommendCarton } from "../../utils/recommend";
 import BuyButton from "../common/BuyButton";
 import Carton from "../common/Carton";
 import Modal, { CloseButton } from "../common/Modal";
+import ProductLink from "../common/ProductLink";
 import SectionHeading from "../common/SectionHeading";
 
 const MIXED_SWATCH = "linear-gradient(120deg,#efbf93,#9fcfc7)";
@@ -66,14 +66,13 @@ function Match({ carton, household, recipe, onRecipe, onClose }: MatchProps) {
         colors within budget.
       </p>
       <BuyButton item={carton} />
-      <Link
+      <ProductLink
         className="text-link"
-        to={"/eggs/" + carton.id}
-        state={{ fromShop: true }}
+        productId={carton.id}
         onClick={onClose}
       >
         Explore your match ↗
-      </Link>
+      </ProductLink>
       <a
         className="text-link"
         href="#recipes"

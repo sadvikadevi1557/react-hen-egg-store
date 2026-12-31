@@ -4,9 +4,9 @@ import type { CartAction, CartTotals } from "../utils/cart";
 
 export interface CartContextValue extends CartTotals {
   lines: CartLine[];
-  status: string; // The totals as a sentence, for screen readers.
   notice: { text: string } | null;
   dispatch: (action: CartAction) => void;
+  // Adds the cartons and opens the cart.
   addCartons: (cartons: CartonCounts, kind: number) => void;
   openCart: () => void;
 }

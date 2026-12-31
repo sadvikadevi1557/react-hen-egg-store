@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import type { CartonSize, Product } from "../../types";
 import { describeContents, getCategory, getVariety } from "../../utils/catalog";
 import { money } from "../../utils/format";
 import BuyButton from "../common/BuyButton";
 import Carton from "../common/Carton";
+import ProductLink from "../common/ProductLink";
 import SizePicker from "../common/SizePicker";
 
 interface ProductCardProps {
@@ -72,17 +72,16 @@ export default function ProductCard({
         </button>
         <span className="stamp">{getCategory(item)}</span>
       </div>
-      <Link
+      <ProductLink
         className="product-link"
-        to={"/eggs/" + item.id}
-        state={{ fromShop: true }}
+        productId={item.id}
         aria-label={"View " + name + " details"}
       >
         <h3>
           {name} <span aria-hidden="true">↗</span>
         </h3>
         <small>{describeContents(item)}</small>
-      </Link>
+      </ProductLink>
       <SizePicker
         compact
         label={name + " carton size"}

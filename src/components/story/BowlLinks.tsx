@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
 import { shells } from "../../data/products";
 import { bowlEggs } from "../../data/story";
 import type { ShellKind } from "../../types";
 import { money } from "../../utils/format";
+import ProductLink from "../common/ProductLink";
 
 interface BowlLinksProps {
   kinds: ShellKind[];
@@ -24,11 +24,10 @@ export default function BowlLinks({
         const highlight = () => onHighlight(index);
         const clear = () => onHighlight(null);
         return (
-          <Link
+          <ProductLink
             key={index}
             className="egg-hit"
-            to={"/eggs/" + id}
-            state={{ fromShop: true }}
+            productId={id}
             aria-label={name + " · " + money(price) + " per dozen"}
             // The illustration is 680 by 550, so this gives a percentage.
             style={{ left: x / 6.8 + "%", top: y / 5.5 + "%" }}

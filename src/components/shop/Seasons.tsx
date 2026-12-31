@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { DOZEN } from "../../data/products";
 import {
   describeContents,
@@ -9,6 +8,8 @@ import {
 import { money } from "../../utils/format";
 import BuyButton from "../common/BuyButton";
 import Carton from "../common/Carton";
+import PillPicker from "../common/PillPicker";
+import ProductLink from "../common/ProductLink";
 import SectionHeading from "../common/SectionHeading";
 import SizePicker from "../common/SizePicker";
 import PreviewButton from "../preview/PreviewButton";
@@ -29,39 +30,34 @@ const seasonByMonth = [
   "winter",
 ];
 const seasons = [
-  { id: "spring", label: "Spring" },
-  { id: "summer", label: "Summer" },
-  { id: "autumn", label: "Autumn" },
-  { id: "winter", label: "Winter" },
-  { id: "valentine", label: "Valentine’s" },
-  { id: "easter", label: "Easter" },
+  { id: "spring", name: "Spring" },
+  { id: "summer", name: "Summer" },
+  { id: "autumn", name: "Autumn" },
+  { id: "winter", name: "Winter" },
+  { id: "valentine", name: "Valentine’s" },
+  { id: "easter", name: "Easter" },
 ];
 
+function getCurrentSeason() {
+  const currentId = seasonByMonth[new Date().getMonth()];
+  return seasons.findIndex(({ id }) => id === currentId);
+}
+
 export default function Seasons() {
-  const [season, setSeason] = useState(seasonByMonth[new Date().getMonth()]);
+  const [season, setSeason] = useState(getCurrentSeason);
   const [size, setSize] = useState(DOZEN);
-  const variety = getVarietyById(season);
+  const variety = getVarietyById(seasons[season].id);
   const item = getSizeVariant(variety, size);
 
   return (
     <section className="seasonal wrap" id="seasons">
       <SectionHeading>Seasonal collections</SectionHeading>
       <h2>Through the seasons.</h2>
-      <div className="studio-pills">
-        {seasons.map(({ id, label }) => (
-          <button
-            key={id}
-            aria-pressed={season === id}
-            onClick={() => setSeason(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PillPicker options={seasons} selected={season} onSelect={setSeason} />
       <div className="season-card" style={{ background: variety.color }}>
-        <Link to={"/eggs/" + item.id} state={{ fromShop: true }}>
+        <ProductLink productId={item.id}>
           <Carton product={item} />
-        </Link>
+        </ProductLink>
         <div>
           <h3>{variety.name}</h3>
           <p>{variety.description}</p>

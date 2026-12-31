@@ -10,6 +10,7 @@ import {
   getVariety,
 } from "../../utils/catalog";
 import { money } from "../../utils/format";
+import CartStatus from "../cart/CartStatus";
 import BuyButton from "../common/BuyButton";
 import Carton from "../common/Carton";
 import Modal, { CloseButton } from "../common/Modal";
@@ -34,7 +35,7 @@ export default function ProductDetail() {
   const item = catalog.find((product) => product.id === id);
   const navigate = useNavigate();
   const location = useLocation();
-  const { openCart, status } = useCart();
+  const { openCart } = useCart();
   useDocumentTitle((item?.name ?? "Product unavailable") + " · Yolkfolk");
 
   function leave() {
@@ -96,9 +97,7 @@ export default function ProductDetail() {
                   View demo cart
                 </button>
               </div>
-              <span className="sr" role="status">
-                {status}
-              </span>
+              <CartStatus />
             </div>
           </div>
         ) : (

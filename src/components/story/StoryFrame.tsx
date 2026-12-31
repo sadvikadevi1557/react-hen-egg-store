@@ -1,5 +1,5 @@
 import { type PointerEvent, useEffect, useState } from "react";
-import { DOZEN, shells } from "../../data/products";
+import { DOZEN } from "../../data/products";
 import {
   BOWL,
   bowlEggs,
@@ -11,6 +11,7 @@ import {
   storyShells,
 } from "../../data/story";
 import type { RecipeRequest, ShellKind } from "../../types";
+import { describeCounts } from "../../utils/box";
 import { getSceneLayout } from "../../utils/storyLayout";
 import { toggleItem } from "../../utils/toggleItem";
 import SectionHeading from "../common/SectionHeading";
@@ -79,10 +80,6 @@ export default function StoryFrame({
     if (stage === PAN) onRecipe({ id: dish.id });
   }
 
-  const mixSummary = storyShells
-    .filter((kind) => colors.includes(kind))
-    .map((kind) => eggCounts[kind] + " " + shells[kind].id)
-    .join(" · ");
   const dishSummary = `${dish.recipe} · ${dish.minutes} min · 2 servings`;
   const sceneDescription = [
     "Henrietta lays a speckled egg in her nest.",
@@ -113,7 +110,7 @@ export default function StoryFrame({
         {stage === PAN && <DishPicker dish={dish} onChange={setDish} />}
         {stage !== NEST && (
           <div role="status" className="story-summary">
-            {stage === BOWL ? mixSummary : dishSummary}
+            {stage === BOWL ? describeCounts(eggCounts) : dishSummary}
           </div>
         )}
         <div className="story-actions">

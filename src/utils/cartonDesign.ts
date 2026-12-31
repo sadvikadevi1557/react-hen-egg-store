@@ -16,21 +16,21 @@ import type {
   Tray,
   Unchecked,
 } from "../types.ts";
-import { boxSummary } from "./box.ts";
+import { boxSummary, countShells } from "./box.ts";
 import { getShellPattern, getVariety } from "./catalog.ts";
+import { isIndexOf } from "./validation.ts";
 
 export const emptyTray = (size: number): Tray => Array(size).fill(null);
 
-export function countShells(tray: Tray) {
-  return shells.map((_, kind) => tray.filter((egg) => egg === kind).length);
-}
+// Repeats the pattern until every spot has an egg.
+const repeatPattern = (pattern: ShellKind[], size: number) =>
+  Array.from({ length: size }, (_, i) => pattern[i % pattern.length]);
 
 export function fillFromPreset(size: number, name: string): ShellKind[] {
   const pattern = presets[name];
-  return Array.from({ length: size }, (_, i) =>
-    pattern
-      ? pattern[i % pattern.length]
-      : Math.floor(Math.random() * shells.length),
+  if (pattern) return repeatPattern(pattern, size);
+  return Array.from({ length: size }, () =>
+    Math.floor(Math.random() * shells.length),
   );
 }
 
@@ -52,8 +52,6 @@ export function placeEgg(
 
 const isText = (value: unknown, maxLength: number) =>
   typeof value === "string" && value.length <= maxLength;
-const isIndexOf = (list: unknown[], value: unknown) =>
-  typeof value === "number" && Number.isInteger(value) && Boolean(list[value]);
 
 // Also checks designs from localStorage, so every field has to be verified.
 export function isCompleteDesign(
@@ -97,14 +95,10 @@ export function createDesignItem(
 // Gives a catalog product a design, so it can be shown in the 3D preview.
 export function getProductDesign(product: Product): CompleteDesign {
   const variety = getVariety(product);
-  const pattern = getShellPattern(product);
   return {
     ...(seasonalDesigns[variety.id] ?? defaultProductDesign),
     label: variety.name,
     message: product.group ?? "Farm collection",
-    slots: Array.from(
-      { length: product.size },
-      (_, i) => pattern[i % pattern.length],
-    ),
+    slots: repeatPattern(getShellPattern(product), product.size),
   };
 }

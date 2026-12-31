@@ -5,6 +5,7 @@ import type { RecipePlans } from "../../hooks/useRecipePlans";
 import type { Recipe } from "../../types";
 import { money } from "../../utils/format";
 import { priceQuote, splitIntoCartons } from "../../utils/planning";
+import { isWholeNumber } from "../../utils/validation";
 import VarietySelect from "../common/VarietySelect";
 
 // Joins the saved week with the recipes and skips anything that is not valid.
@@ -12,9 +13,8 @@ function getBreakfasts(week: RecipePlans["week"], recipes: Recipe[]) {
   return weekdays.flatMap((name, day) => {
     const servings = week[day]?.servings ?? 0;
     const recipe = recipes.find(({ id }) => id === week[day]?.id);
-    const areServingsValid =
-      Number.isInteger(servings) && servings >= 1 && servings <= MAX_SERVINGS;
-    return recipe && areServingsValid ? [{ name, day, recipe, servings }] : [];
+    const isValid = recipe && isWholeNumber(servings, 1, MAX_SERVINGS);
+    return isValid ? [{ name, day, recipe, servings }] : [];
   });
 }
 
@@ -29,7 +29,7 @@ export default function BreakfastWeek({
   plans,
   onChoose,
 }: BreakfastWeekProps) {
-  const { eggs: eggsInCart, addCartons, openCart } = useCart();
+  const { eggs: eggsInCart, addCartons } = useCart();
   const [kind, setKind] = useState(0);
 
   const breakfasts = getBreakfasts(plans.week, recipes);
@@ -73,10 +73,7 @@ export default function BreakfastWeek({
           />
           <button
             className="primary"
-            onClick={() => {
-              addCartons(cartons, kind);
-              openCart();
-            }}
+            onClick={() => addCartons(cartons, kind)}
           >
             Add {quote.eggs} for the week · {money(quote.subtotal)}
           </button>

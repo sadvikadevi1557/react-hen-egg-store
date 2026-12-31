@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { DAYLIGHT, flock, skies } from "../../data/flock";
+import PillPicker from "../common/PillPicker";
 import SectionHeading from "../common/SectionHeading";
 import BasketSlot from "./BasketSlot";
 import Bird from "./Bird";
@@ -63,17 +64,11 @@ export default function Flock() {
       <SectionHeading>Yolkfolk farm</SectionHeading>
       <div className="flock-title">
         <h2>Meet the flock.</h2>
-        <div className="studio-pills">
-          {skies.map(({ name }, index) => (
-            <button
-              key={name}
-              aria-pressed={skyIndex === index}
-              onClick={() => setSkyIndex(index)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <PillPicker
+          options={skies}
+          selected={skyIndex}
+          onSelect={setSkyIndex}
+        />
       </div>
       <div className="pasture">
         <div

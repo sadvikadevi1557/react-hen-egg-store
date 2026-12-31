@@ -1,5 +1,6 @@
 import { assortment, DOZEN, shells } from "../data/products.ts";
 import type { CartonSize, Product, ShellKind } from "../types.ts";
+import { countShells, describeCounts } from "./box.ts";
 
 export function getVarietyById(id: string): Product {
   const variety = assortment.find((option) => option.id === id);
@@ -21,13 +22,7 @@ export function getShellPattern(item: Product): ShellKind[] {
 export function describeContents(item: Product) {
   const pattern = getShellPattern(item);
   const repeats = item.size / pattern.length;
-  return shells
-    .map((shell, index) => {
-      const count = pattern.filter((kind) => kind === index).length * repeats;
-      return count ? count + " " + shell.id : null;
-    })
-    .filter(Boolean)
-    .join(" · ");
+  return describeCounts(countShells(pattern).map((count) => count * repeats));
 }
 
 export function getCategory(item: Product) {

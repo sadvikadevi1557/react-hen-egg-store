@@ -7,6 +7,7 @@ import type {
   Recipe,
 } from "../types.ts";
 import { getSizeVariant } from "./catalog.ts";
+import { isWholeNumber } from "./validation.ts";
 
 // What a plan costs, in cents.
 export interface PriceQuote {
@@ -37,7 +38,7 @@ export const MAX_CARTONS = 12;
 // Returns how many cartons of each size cover the eggs needed, for example
 // { 24: 1, 12: 0, 6: 1 } for 30 eggs. Largest first gives the fewest cartons.
 export function splitIntoCartons(eggsNeeded: number): CartonCounts {
-  if (!Number.isInteger(eggsNeeded) || eggsNeeded < 0)
+  if (!isWholeNumber(eggsNeeded, 0))
     throw new RangeError("Expected a whole egg count");
   let remaining = Math.ceil(eggsNeeded / 6) * 6;
   const cartons: CartonCounts = { 6: 0, 12: 0, 24: 0 };
@@ -64,8 +65,7 @@ export function priceQuote({
   const labels: string[] = [];
   for (const size of CARTON_SIZES) {
     const qty = cartons[size];
-    if (!Number.isInteger(qty) || qty < 0)
-      throw new RangeError("Invalid carton quantity");
+    if (!isWholeNumber(qty, 0)) throw new RangeError("Invalid carton quantity");
     if (!qty) continue;
     labels.push(qty + " × " + size + " eggs");
     eggs += qty * size;
@@ -85,9 +85,6 @@ export function priceQuote({
     label: labels.join(" · "),
   };
 }
-
-const isWholeNumber = (n: number, min: number, max: number) =>
-  Number.isInteger(n) && n >= min && n <= max;
 
 // Returns null when the inputs are not valid.
 export function estimateConsumption(

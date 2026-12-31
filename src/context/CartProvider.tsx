@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useReducer, useState } from "react";
 import CartDialog from "../components/cart/CartDialog";
+import CartStatus from "../components/cart/CartStatus";
 import Toast from "../components/common/Toast";
 import { CARTON_SIZES } from "../data/products";
 import type {
@@ -10,17 +11,12 @@ import type {
   Unchecked,
 } from "../types";
 import { boxSummary } from "../utils/box";
-import {
-  type CartAction,
-  type CartTotals,
-  cartReducer,
-  totals,
-} from "../utils/cart";
+import { type CartAction, cartReducer, totals } from "../utils/cart";
 import { createDesignItem } from "../utils/cartonDesign";
 import { catalog } from "../utils/catalog";
-import { money } from "../utils/format";
 import { getCarton } from "../utils/planning";
 import { loadJson, saveJson } from "../utils/storage";
+import { isWholeNumber } from "../utils/validation";
 import { CartContext, type CartContextValue } from "./CartContext";
 
 const STORAGE_KEY = "yolkfolk.cart.v1";
@@ -51,8 +47,7 @@ function restoreCart(): CartLine[] {
     const savedLines = (loadJson(STORAGE_KEY) ?? []) as Unchecked<SavedLine>[];
     return savedLines.flatMap((saved) => {
       const { id, qty } = saved;
-      if (typeof qty !== "number" || !Number.isSafeInteger(qty) || qty < 1)
-        return [];
+      if (!isWholeNumber(qty, 1)) return [];
       const item = rebuildItem(saved);
       return item && item.id === id ? [{ item, qty }] : [];
     });
@@ -89,17 +84,10 @@ function describeAction(action: CartAction, lines: CartLine[]) {
   return item.name + (action.type === "add" ? " added" : " · cart updated");
 }
 
-function describeTotals({ count, eggs, cents }: CartTotals) {
-  const cartons = count === 1 ? " carton, " : " cartons, ";
-  return count + cartons + eggs + " eggs. Total " + money(cents);
-}
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, updateLines] = useReducer(cartReducer, [], restoreCart);
   const [notice, setNotice] = useState<CartContextValue["notice"]>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const summary = totals(lines);
-  const status = describeTotals(summary);
 
   useEffect(() => saveCart(lines), [lines]);
 
@@ -120,12 +108,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       for (let n = 0; n < cartons[size]; n++)
         dispatch({ type: "add", item: getCarton(size, kind) });
     }
+    setIsOpen(true);
   }
 
   const cart: CartContextValue = {
     lines,
-    ...summary,
-    status,
+    ...totals(lines),
     notice,
     dispatch,
     addCartons,
@@ -135,9 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider value={cart}>
       {children}
       {!isOpen && <Toast />}
-      <span className="sr" role="status">
-        {status}
-      </span>
+      <CartStatus />
       {isOpen && <CartDialog onClose={() => setIsOpen(false)} />}
     </CartContext.Provider>
   );
