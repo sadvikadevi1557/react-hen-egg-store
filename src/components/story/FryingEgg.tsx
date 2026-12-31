@@ -45,6 +45,8 @@ function FlatOmelette({ size, cook, fold }: FlatOmeletteProps) {
   const outline = getEggOutline(1);
   const flip = Math.cos(Math.PI * fold); // 1 is flat, -1 is folded over
   const isUnderside = flip < 0;
+  // The flap looks a little bigger while it is lifted towards the viewer.
+  const lift = Math.sin(Math.PI * fold);
   const sheet = (
     <>
       <path
@@ -66,10 +68,14 @@ function FlatOmelette({ size, cook, fold }: FlatOmeletteProps) {
     <g transform={`scale(${size})`}>
       <g clipPath="url(#omelette-top)">{sheet}</g>
       <g
-        transform={`translate(0 ${FOLD_LINE}) scale(1 ${flip}) translate(0 ${-FOLD_LINE})`}
+        transform={`translate(0 ${FOLD_LINE}) scale(${1 + 0.12 * lift} ${flip * (1 + 0.25 * lift)}) translate(0 ${-FOLD_LINE})`}
       >
         <g clipPath="url(#omelette-flap)">
-          {isUnderside ? <path d={outline} fill="#ee9f2a" /> : sheet}
+          {isUnderside ? (
+            <path d={outline} fill="#ee9f2a" stroke="#c9741a" strokeWidth="7" />
+          ) : (
+            sheet
+          )}
         </g>
       </g>
     </g>

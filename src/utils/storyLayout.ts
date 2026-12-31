@@ -25,10 +25,10 @@ export function getSceneLayout(progress: number) {
   const then = (start: number, end: number) => ease(cooking, start, end);
 
   const fall = during(0.06, 0.48);
-  const toPan = then(0.12, 0.34); // the view moves from the bowl to the pan
-  const overPan = then(0.45, 0.53); // from the edge to the middle of the pan
-  const taps = then(0.33, 0.37) - 0.45 * arc(then(0.37, 0.42)); // tap, tap
-  const jolt = arc(then(0.365, 0.395)) + arc(then(0.415, 0.45));
+  const toPan = then(0.09, 0.27); // the view moves from the bowl to the pan
+  const overPan = then(0.37, 0.43); // from the edge to the middle of the pan
+  const taps = then(0.26, 0.29) - 0.45 * arc(then(0.29, 0.33)); // tap, tap
+  const jolt = arc(then(0.285, 0.31)) + arc(then(0.325, 0.355));
 
   return {
     stage: getStage(progress),
@@ -43,7 +43,7 @@ export function getSceneLayout(progress: number) {
       236 +
       104 * fall -
       36 * arc(fall) -
-      177 * then(0.02, 0.2) + // moves over the edge of the pan
+      177 * then(0.02, 0.16) + // moves over the edge of the pan
       177 * overPan,
     y:
       397 +
@@ -51,20 +51,21 @@ export function getSceneLayout(progress: number) {
       288 * during(0.12, 0.33) + // rises above the bowl
       116 * during(0.33, 0.46) - // drops into the bowl
       12 * arc(during(0.46, 0.5)) - // bounces
-      207 * then(0, 0.13) + // hops out of the bowl
+      207 * then(0, 0.1) + // hops out of the bowl
       56 * taps + // knocks on the edge of the pan
       2 * overPan,
-    spin: 14 + 346 * fall - 25 * then(0.05, 0.2) + 25 * overPan,
-    isAboveBowl: cooking >= 0.11, // the egg passes in front of the glass
-    isCracked: cooking >= 0.415, // the second tap leaves a crack
+    spin: 14 + 346 * fall - 25 * then(0.04, 0.16) + 25 * overPan,
+    isAboveBowl: cooking >= 0.085, // the egg passes in front of the glass
+    isCracked: cooking >= 0.325, // the second tap leaves a crack
 
-    crack: then(0.53, 0.61), // how far the shell is open
-    shell: 1 - then(0.68, 0.78), // how visible the empty shell is
-    drop: 181 * then(0.55, 0.65), // how far the egg fell out of its shell
+    crack: then(0.43, 0.49), // how far the shell is open
+    shell: 1 - then(0.54, 0.62), // how visible the empty shell is
+    drop: 181 * then(0.445, 0.52), // how far the egg fell out of its shell
 
-    spread: then(0.64, 0.78), // the raw egg runs out over the pan
-    cook: then(0.68, 0.86), // the egg sets
-    serve: then(0.86, 1), // the egg turns into the finished dish
+    spread: then(0.515, 0.62), // the raw egg runs out over the pan
+    cook: then(0.54, 0.68), // the egg sets
+    fold: then(0.71, 0.9), // the omelette folds in half
+    serve: then(0.89, 1), // the egg turns into the finished dish
 
     lift: arc(during(0, 0.15)), // the hen stands up
   };

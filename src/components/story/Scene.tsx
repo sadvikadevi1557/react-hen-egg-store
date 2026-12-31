@@ -103,6 +103,7 @@ export default function Scene({
           <Pan
             spread={spread}
             cook={layout.cook}
+            fold={layout.fold}
             serve={layout.serve}
             dish={dish}
           />

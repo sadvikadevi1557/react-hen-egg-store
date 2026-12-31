@@ -26,7 +26,7 @@ import {
 } from "../src/utils/planning.ts";
 import { recommendCarton } from "../src/utils/recommend.ts";
 import { searchProducts } from "../src/utils/search.ts";
-import { playStory } from "../src/utils/storyControls.ts";
+import { playStory, type StoryControls } from "../src/utils/storyControls.ts";
 import { getSceneLayout } from "../src/utils/storyLayout.ts";
 
 const recipes = recipeData as Recipe[];
@@ -43,13 +43,14 @@ test("egg descends past the rim of a stationary bowl and settles whole", () => {
 });
 test("egg cracks over the pan, cooks and is served in that order", () => {
   for (let i = 500; i <= 1000; i++) {
-    const { bowl, pan, isCracked, crack, drop, spread, cook, serve } =
+    const { bowl, pan, isCracked, crack, drop, spread, cook, fold, serve } =
       getSceneLayout(i / 1000);
     if (isCracked) assert.ok(bowl === -620 && pan < 10, "pan is in view");
     if (crack > 0) assert.ok(isCracked);
     if (drop > 0) assert.ok(crack > 0);
     if (cook > 0) assert.ok(drop === 181 && spread > 0);
-    if (serve > 0) assert.equal(cook, 1);
+    if (fold > 0) assert.equal(cook, 1);
+    if (serve > 0) assert.ok(fold > 0.9);
   }
   const end = getSceneLayout(1);
   assert.deepEqual([end.x, end.y + end.drop], [340, 301]);
@@ -61,8 +62,8 @@ test("camera and egg motion are continuous across stage boundaries", () => {
   for (let i = 1; i <= 1000; i++) {
     const frame = getSceneLayout(i / 1000);
     for (const key of ["farm", "bowl", "pan", "x", "y", "spin"] as const) {
-      // The second half plays at half the speed, so it may move twice as far.
-      const limit = i <= 500 ? 5 : 10;
+      // The second half plays 2.5 times slower, so it may move further.
+      const limit = i <= 500 ? 5 : 12;
       assert.ok(Math.abs(frame[key] - previous[key]) < limit, key);
     }
     previous = frame;
@@ -103,14 +104,17 @@ function simulate(initial = 0) {
     firstElementChild: { offsetHeight: 1000 },
     contains: () => true,
   };
+  const controls: { current: StoryControls | null } = { current: null };
   const stop = playStory(
     el as unknown as HTMLElement,
     initial,
     (p, laid) => ([progress, isEggLaid] = [p, laid]),
     win as unknown as Window,
+    controls,
   );
   return {
     win,
+    goTo: (step: number) => controls.current?.goTo(step),
     stop,
     state: () => [progress, win.scrollY],
     isEggLaid: () => isEggLaid,
@@ -148,10 +152,25 @@ test("one wheel burst lands at the bowl, a new gesture finishes, then manual scr
   assert.deepEqual(s.state(), [0.5, 400]);
   s.tick(300);
   s.fire("wheel");
-  s.tick(4400);
+  s.tick(5600);
   assert.deepEqual(s.state(), [1, 800]);
   assert.equal(s.fire("wheel"), false);
   s.stop();
+});
+
+test("the pan button plays the crack and the fold from every scene", () => {
+  for (const step of [0, 1, 2]) {
+    const s = simulate(step);
+    s.win.scrollY = step * 400;
+    s.fire("scroll");
+    s.goTo(2);
+    assert.deepEqual(s.state(), [0.5, 400]);
+    s.tick(2800);
+    assert.equal(s.state()[0], 0.75);
+    s.goTo(2); // A second click doesn't start it again.
+    s.tick(2800);
+    assert.deepEqual(s.state(), [1, 800]);
+  }
 });
 
 test("scrolling up goes back one scene per gesture and keeps the laid egg", () => {

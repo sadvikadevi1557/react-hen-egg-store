@@ -8,7 +8,7 @@
 // - Reaching the very top always starts the story again.
 
 export const LAST_STEP = 2;
-const FORWARD_MS = [2250, 4400]; // to the bowl, to the pan
+const FORWARD_MS = [2250, 5600]; // to the bowl, to the pan
 const BACK_MS = 1500;
 const WHEEL_PAUSE_MS = 180; // A longer pause means a new wheel gesture.
 const MIN_DRAG = 6;
@@ -235,14 +235,21 @@ export function playStory(
   if (controlsRef)
     controlsRef.current = {
       goTo(nextStep: number) {
-        // Play the way to the next step, but jump to any other one.
-        if (!frameId && nextStep === step + 1 && canMove(1)) {
-          readyTime = 0;
-          return move(1);
+        const isNextStep = !frameId && nextStep === step + 1 && canMove(1);
+        const isPan = nextStep === LAST_STEP;
+        // The egg is already on its way to the pan.
+        if (isPan && frameId && step === LAST_STEP) return;
+        // Play the way to the next step, but jump to any other one. The pan
+        // always plays from the bowl, so nobody misses the egg cracking.
+        if (!isNextStep) {
+          jumpTo(isPan ? nextStep - 1 : nextStep);
+          win.scrollTo(0, getStepPosition());
+          lastScrollY = win.scrollY;
         }
-        jumpTo(nextStep);
-        win.scrollTo(0, getStepPosition());
-        lastScrollY = win.scrollY;
+        if (isNextStep || isPan) {
+          readyTime = 0;
+          move(1);
+        }
       },
       stop() {
         if (frameId) finishStep();

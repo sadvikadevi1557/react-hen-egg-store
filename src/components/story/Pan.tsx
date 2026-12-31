@@ -5,15 +5,16 @@ import Omelette from "./Omelette";
 interface PanProps {
   spread: number;
   cook: number;
+  fold: number;
   serve: number;
   dish: string; // The id of the dish.
 }
 
-// `spread`, `cook` and `serve` go from 0 to 1, one after the other.
-export default function Pan({ spread, cook, serve, dish }: PanProps) {
+// `spread`, `cook`, `fold` and `serve` go from 0 to 1, one after the other.
+export default function Pan({ spread, cook, fold, serve, dish }: PanProps) {
   const isOmelette = dish === "omelette";
-  // The omelette folds first, and then its finished drawing takes over.
-  const omeletteReveal = Math.min(1, Math.max(0, serve * 2.5 - 1.4));
+  // Only the omelette folds, so the other dishes are ready earlier.
+  const reveal = isOmelette ? serve : fold;
   return (
     <g>
       <circle cx="340" cy="301" r="234" fill="#ffde83" />
@@ -58,29 +59,29 @@ export default function Pan({ spread, cook, serve, dish }: PanProps) {
         ))}
       </g>
       <g transform="translate(340 301)">
-        {spread > 0 && serve < 1 && (
-          <g opacity={isOmelette ? 1 : Math.min(1, 2 - 2 * serve)}>
+        {spread > 0 && reveal < 1 && (
+          <g opacity={isOmelette ? 1 : Math.min(1, 2 - 2 * reveal)}>
             <FryingEgg
               spread={spread}
               cook={cook}
-              fold={Math.min(1, serve * 1.5)}
+              fold={fold}
               isOmelette={isOmelette}
             />
           </g>
         )}
         {isOmelette ? (
-          <Omelette reveal={omeletteReveal} />
+          <Omelette reveal={reveal} />
         ) : (
           <g
             key={dish}
-            opacity={Math.min(1, 2 * serve)}
-            transform={`scale(${0.85 + 0.15 * serve})`}
+            opacity={Math.min(1, 2 * reveal)}
+            transform={`scale(${0.85 + 0.15 * reveal})`}
           >
             <Breakfast dish={dish} />
           </g>
         )}
       </g>
-      {serve > 0.8 && (
+      {reveal > 0.8 && (
         <g fill="none" stroke="#fff8d9" strokeLinecap="round" strokeWidth="8">
           {[0, 1, 2].map((n) => (
             <path

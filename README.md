@@ -60,9 +60,9 @@ Greet Henrietta, choose shell colors in the bowl and use Build this box to prefi
 
 ## Story and controls
 
-A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture lifts it out of the bowl, cracks it on the edge of the pan, and lets it spread, cook and fold into an omelette. Scrolling beyond the omelette is manual. A small upward scroll, swipe down, Arrow Up or Page Up goes back one stage, also halfway through a transition. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. The transition to the bowl takes 2.25 seconds, the one to the pan 4.4 seconds and each step back 1.5 seconds. Reaching the very top always restarts the hen scene.
+A small downward scroll, swipe up, downward mouse drag on the scene, Arrow Down, Space or Page Down advances one stage. The speckled egg drops into a glass bowl with six eggs and stops. A fresh gesture lifts it out of the bowl, cracks it on the edge of the pan, and lets it spread, cook and fold into an omelette. Scrolling beyond the omelette is manual. A small upward scroll, swipe down, Arrow Up or Page Up goes back one stage, also halfway through a transition. The hen lays the egg over 2.5 seconds. An early gesture waits for the egg to settle. The transition to the bowl takes 2.25 seconds, the one to the pan 5.6 seconds and each step back 1.5 seconds. Reaching the very top always restarts the hen scene.
 
-Every refresh and every visit starts with the hen. Use Nest or Replay to restart the story. Reduced motion uses the Nest, Bowl and Pan controls to switch scenes without animation. Shop eggs and the keyboard skip link bypass the story.
+Every refresh and every visit starts with the hen. Use Nest or Replay to restart the story. The Pan button always plays the egg cracking, cooking and folding, from any scene. Reduced motion uses the Nest, Bowl and Pan controls to switch scenes without animation. Shop eggs and the keyboard skip link bypass the story.
 
 Tab through controls and use Enter or Space on buttons. Choose a shell color, add a dozen, then use minus or plus to change quantities. Zero removes a product. The demo cart uses a native modal dialog. Escape closes it. Use Edit demo cart to return from review.
 
